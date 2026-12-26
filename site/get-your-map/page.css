@@ -37,17 +37,25 @@ a { color: inherit; }
 .ticks svg { flex: none; color: var(--sign); }
 
 /* Devices: one box with a fixed shape, so the three frames keep their places at any width.
-   Sizes and places are percentages of the box. */
-.devices { position: relative; margin: 0; width: 100%; aspect-ratio: 52 / 38; }
-.devices img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+   Sizes, bezels and corners are in cqw (hundredths of the box width), so a phone-sized hero looks
+   like a smaller copy of the desktop one instead of having thicker bezels.
+   Each picture keeps its own shape (height: auto) and its frame wraps it, so nothing is cropped. */
+.devices { position: relative; margin: 0; width: 100%; aspect-ratio: 52 / 38; container-type: inline-size; }
+.devices img { display: block; width: 100%; height: auto; }
 .desk { position: absolute; left: 6%; top: 0; width: 94%; }
-.desk .screen { border: 6px solid #2a2a2a; border-bottom-width: 14px; border-radius: 10px; overflow: hidden; background: #2a2a2a; aspect-ratio: 16 / 10; }
-.desk .stand { display: block; width: 22%; height: 7%; margin: 0 auto; aspect-ratio: 5 / 1; background: #2a2a2a; clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
-.tablet, .phone { position: absolute; bottom: 0; background: #1a1a1a; border: 1px solid #3a3a3a; box-shadow: 0 12px 28px rgba(0, 0, 0, .45); overflow: hidden; }
-.tablet { left: 0; width: 34%; aspect-ratio: 834 / 1194; border-radius: 14px; padding: 2.2%; }
-.phone { right: 4%; width: 20%; aspect-ratio: 624 / 1248; border-radius: 16px; padding: 1.6%; }
-.tablet img { border-radius: 6px; }
-.phone img { border-radius: 10px; }
+.desk .screen, .tablet, .phone { background: #1c1c1c; border: 1px solid #3a3a3a; overflow: hidden; }
+.desk .screen { padding: 1.1cqw 1.1cqw 2.6cqw; border-radius: 1.8cqw; }
+.desk .screen img { border-radius: .5cqw; }
+/* Stand: a tapered neck on a flat foot, the same grey as the bezel. */
+.desk .stand { position: relative; display: block; width: 20%; aspect-ratio: 5 / 1; margin: 0 auto; }
+.desk .stand::before { content: ""; position: absolute; inset: 0 0 .8cqw; background: #2a2a2a; clip-path: polygon(22% 0, 78% 0, 88% 100%, 12% 100%); }
+.desk .stand::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: 0; height: .8cqw; border-radius: .4cqw; background: #2a2a2a; }
+.tablet, .phone { position: absolute; bottom: 0; box-shadow: 0 12px 28px rgba(0, 0, 0, .45); }
+/* Inner corner = outer corner minus the bezel, so the screen's corners follow the frame's. */
+.tablet { left: 0; width: 34%; padding: 2cqw; border-radius: 3.2cqw; }
+.tablet img { border-radius: 1.2cqw; }
+.phone { right: 4%; width: 20%; padding: 1.3cqw; border-radius: 3.6cqw; }
+.phone img { border-radius: 2.3cqw; }
 @media (max-width: 900px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 32px; padding-bottom: 32px; }
   .hero h1 { font-size: 32px; }
@@ -57,8 +65,6 @@ a { color: inherit; }
   .hero h1 { font-size: 28px; }
   .hero .sub { font-size: var(--fs-md); }
   .ticks { margin-top: 18px; gap: 8px; }
-  .tablet { border-radius: 10px; }
-  .phone { border-radius: 12px; }
 }
 
 /* step bar */
