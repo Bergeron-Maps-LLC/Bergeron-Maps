@@ -25,3 +25,6 @@ if [ "${1:-}" = "--cloudflare" ]; then
   # Moved pages, such as the old training hub (now in the app). Read by Cloudflare, not served.
   cp deploy/cloudflare/_redirects _site/_redirects
 fi
+
+# Last look at everything that goes live, the site included.
+scripts/check-no-source-maps.sh _site
