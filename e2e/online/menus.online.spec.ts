@@ -44,3 +44,20 @@ test('a site’s More menu on All accounts opens its map, and closes on a press 
   await page.getByTestId(`open-map-${SITE_A.name}-${id}`).click();
   await expect(page).toHaveURL(new RegExp(`/edit/${id}`));
 });
+
+// Button audit (2026-12-28): the site list's layout motion made it its own layer, so the Add site button
+// under it drew over the last site's More menu and "Edit link" could not be pressed.
+test('the last site’s More menu on Sites and people draws above the Add site button', async ({ page }) => {
+  const sb = new MockSupabase(page);
+  await sb.install(USERS.owner);
+  await page.goto('/#/team');
+  await page.getByTestId('more-site-Second Site').click();
+  const edit = page.getByTestId('edit-link-Second Site');
+  const onTop = await edit.evaluate((e) => {
+    const b = e.getBoundingClientRect();
+    return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === e;
+  });
+  expect(onTop).toBe(true);
+  await edit.click();
+  await expect(page.getByTestId('edit-link-Second Site')).toHaveCount(0);
+});

@@ -28,6 +28,11 @@ function units(objects: MapObject[]): Unit[] {
   return out;
 }
 
+/** How many things align or distribute would move: spaces of one row count once, so three spaces of one row are one. */
+export function unitCount(objects: MapObject[]): number {
+  return units(objects).length;
+}
+
 export type Moves = Map<string, { dx: number; dy: number }>;
 
 function apply(us: Unit[], delta: (u: Unit) => { dx: number; dy: number }): Moves {

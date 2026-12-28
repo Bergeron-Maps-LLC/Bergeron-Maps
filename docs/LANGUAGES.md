@@ -131,7 +131,8 @@ Points worth a reviewer's attention:
 
 bergeronmaps.com is in the same nine languages, at `/es/`, `/zh/`, `/zh-hant/`, `/tl/`, `/vi/`, `/fr/`,
 `/ht/` and `/pt/` (English stays at the root). Home, About, Accessibility and the industry pages are
-translated; Get your map and the 404 page stay English for now. Get your map remembers the language
+translated; Get your map, the legal pages (Privacy, Terms, Customer Agreement) and the 404 page stay
+English for now. On an English-only page the language picker opens the home page in the chosen language. Get your map remembers the language
 of the site pages the visitor came from and sends it with a quote or an order, so the customer's emails
 are in that language.
 

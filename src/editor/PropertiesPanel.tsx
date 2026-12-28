@@ -13,6 +13,7 @@ import { Icon } from '../ui/icons';
 import { objectDisplayName } from './CanvasStage';
 import { currentFloor, useEditor } from './store';
 import { ShapeFields, OrderButtons, ArrangeButtons } from './ShapeFields';
+import { unitCount } from '../model/align';
 import { AssetFields } from './AssetFields';
 import { useFocusOnEdit } from './useFocusOnEdit';
 
@@ -123,7 +124,7 @@ export function PropertiesPanel() {
 
       <OrderButtons />
 
-      {objs.length >= 2 && <ArrangeButtons count={objs.length} />}
+      {objs.length >= 2 && <ArrangeButtons units={unitCount(objs)} />}
 
       <div className="btn-row">
         <button className="btn small" onClick={() => st().duplicate()} title={t('Duplicate (Ctrl+D)')}>

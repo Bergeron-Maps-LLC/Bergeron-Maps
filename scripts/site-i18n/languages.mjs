@@ -174,8 +174,11 @@ export const pathIn = (lang, path) => (lang.folder ? `${lang.folder}/${path}` : 
 export function picker(kind, path, code) {
   const here = languageByCode(code);
   const label = code === 'en' ? 'Language' : `${here.word} (Language)`;
+  // A page that is only in English (the legal pages) sends each other language to its home page,
+  // since the same page does not exist there.
+  const translated = TRANSLATED_PAGES.includes(path);
   const links = SITE_LANGUAGES.map((l) => {
-    const href = relative(pathIn(here, path), pathIn(l, path));
+    const href = relative(pathIn(here, path), pathIn(l, translated || l.code === code ? path : ''));
     const cur = l.code === code ? ' aria-current="true"' : '';
     return `<a href="${href}" hreflang="${l.htmlLang}" lang="${l.htmlLang}"${cur} data-offer="${esc(l.offer)}" data-close="${esc(l.close)}">${esc(l.native)}</a>`;
   }).join('');

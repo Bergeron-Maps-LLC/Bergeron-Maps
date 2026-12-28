@@ -225,7 +225,8 @@ export function OrderButtons() {
   );
 }
 
-export function ArrangeButtons({ count }: { count: number }) {
+/** `units`: how many separate things are selected (model/align.ts unitCount: one row counts once). */
+export function ArrangeButtons({ units }: { units: number }) {
   const t = useTr();
   const st = useEditor.getState;
   return (
@@ -238,6 +239,7 @@ export function ArrangeButtons({ count }: { count: number }) {
             className="icon-btn"
             title={t(title)}
             aria-label={t(title)}
+            disabled={units < 2}
             onClick={() => st().align(op)}
             data-testid={`align-${op}`}
           >
@@ -247,7 +249,7 @@ export function ArrangeButtons({ count }: { count: number }) {
         <button
           className="icon-btn"
           title={t('Distribute horizontally (3 or more)')}
-          disabled={count < 3}
+          disabled={units < 3}
           onClick={() => st().distribute('horizontal')}
         >
           <Icon name="distH" size={16} />
@@ -255,7 +257,7 @@ export function ArrangeButtons({ count }: { count: number }) {
         <button
           className="icon-btn"
           title={t('Distribute vertically (3 or more)')}
-          disabled={count < 3}
+          disabled={units < 3}
           onClick={() => st().distribute('vertical')}
         >
           <Icon name="distV" size={16} />

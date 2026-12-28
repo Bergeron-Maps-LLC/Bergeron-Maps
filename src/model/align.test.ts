@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignObjects, distributeObjects } from './align';
+import { alignObjects, distributeObjects, unitCount } from './align';
 import type { MapObject } from './types';
 
 const asset = (id: string, x: number, y: number, w = 20, h = 20): MapObject => ({
@@ -58,5 +58,9 @@ describe('align and distribute', () => {
     // the row's left edge is 80; the tree's left edge is 0. The whole row moves together.
     expect(m.get('s0')).toEqual({ dx: -80, dy: 0 });
     expect(m.get('s2')).toEqual({ dx: -80, dy: 0 });
+    // Spaces of one row alone are one unit: nothing to line up (the panel disables the buttons).
+    expect(unitCount(row)).toBe(1);
+    expect(alignObjects(row, 'left').size).toBe(0);
+    expect(unitCount([...row, asset('t', 10, 300)])).toBe(2);
   });
 });

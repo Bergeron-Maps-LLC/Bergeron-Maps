@@ -210,3 +210,25 @@ test('Ctrl+X with nothing selected does not make the next paste land on top', as
   expect(before).toHaveLength(2);
   expect(before[1].x).not.toBe(before[0].x);
 });
+
+// Button audit (2026-12-28): spaces of one row move together, so Align did nothing for them while looking clickable.
+test('Align is off for spaces of one row, and on once something else is selected with them', async ({ page }) => {
+  await openLot(page);
+  const ids = await page.evaluate(async () => {
+    const { useEditor } = await import('/src/editor/store.ts');
+    const s = useEditor.getState();
+    const objs = s.doc.floors[0].objects;
+    const row = objs.filter((o) => o.kind === 'space').slice(0, 3);
+    const other = objs.find((o) => o.kind !== 'space' && o.locked !== true)!;
+    return { row: row.map((o) => o.id), other: other.id };
+  });
+  const select = (sel: string[]) =>
+    page.evaluate(async (ids) => {
+      const { useEditor } = await import('/src/editor/store.ts');
+      useEditor.getState().select(ids);
+    }, sel);
+  await select(ids.row);
+  await expect(page.getByTestId('align-left')).toBeDisabled();
+  await select([...ids.row, ids.other]);
+  await expect(page.getByTestId('align-left')).toBeEnabled();
+});
