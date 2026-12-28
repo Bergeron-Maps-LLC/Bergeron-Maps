@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error: plain JavaScript build scripts, without type declarations.
 import { englishCatalog, loadCatalog, translatePage } from '../scripts/site-i18n.mjs';
 // @ts-expect-error: plain JavaScript build scripts, without type declarations.
-import { SITE_LANGUAGES, TRANSLATED_PAGES } from '../scripts/site-i18n/languages.mjs';
+import { SITE_LANGUAGES, TRANSLATED_PAGES, picker } from '../scripts/site-i18n/languages.mjs';
 // @ts-expect-error: plain JavaScript build scripts, without type declarations.
 import { placeholders } from '../scripts/site-i18n/units.mjs';
 import { LANGUAGES } from './i18n/languages';
@@ -63,6 +63,21 @@ describe('site translations', () => {
     }));
     const app = LANGUAGES.map(({ code, native, htmlLang, locale }) => ({ code, native, htmlLang, locale }));
     expect(site).toEqual(app);
+  });
+});
+
+describe('language picker', () => {
+  // The legal pages are in English only: their picker must not link to a page that does not exist.
+  it.each(['privacy/', 'terms/', 'customer-agreement/', ''])('on /%s links only to pages that exist', (path) => {
+    for (const kind of ['head', 'menu', 'foot']) {
+      const html = picker(kind, path, 'en') as string;
+      for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+        const target = new URL(href, `https://bergeronmaps.com/${path}`).pathname.slice(1);
+        const lang = others.find((l) => target.startsWith(`${l.folder}/`));
+        const page = lang ? target.slice(lang.folder.length + 1) : target;
+        expect(lang ? TRANSLATED_PAGES : [...TRANSLATED_PAGES, path], `${href} on /${path}`).toContain(page);
+      }
+    }
   });
 });
 
