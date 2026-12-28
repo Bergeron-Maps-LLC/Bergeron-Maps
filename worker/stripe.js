@@ -24,6 +24,7 @@ import { invoicePaid, isAdmin } from './invoices.js';
 import { overVisitorLimit } from './limits.js';
 import { abandonedReminder, sendAbandonedReminder } from './abandoned.js';
 import { addTermToInvoice } from './term.js';
+import { eventHandled, markEventHandled } from './events.js';
 import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, checkoutForm, findCustomerByEmail, readBusinessType, readLeadSource, BUSINESS_TYPES } from './orders.js';
 
 const STRIPE_API = 'https://api.stripe.com/v1';
@@ -170,6 +171,8 @@ export async function stripeWebhook(request, env, send = fetch, now = Date.now()
   const note = describeEvent(event);
   const change = accountChange(event);
   if (!note && !change) return reply(200, { received: true });
+  // Stripe can deliver one event twice; a repeat must not email the inbox or the buyer again.
+  if (await eventHandled(env, send, event.id)) return reply(200, { received: true, repeat: true });
   // Opening or pausing the account. A failed database call answers 500 before any email, so
   // Stripe retries; opening and pausing are both safe to repeat.
   let account = '';
@@ -217,8 +220,10 @@ export async function stripeWebhook(request, env, send = fetch, now = Date.now()
   // send it twice (abandoned.js).
   const reminder = event.type === 'checkout.session.expired' ? abandonedReminder(event.data.object) : null;
   if (reminder) await sendAbandonedReminder(env, send, reminder);
+  await markEventHandled(env, send, event.id);
   return reply(200, { received: true, emailed: true });
 }
+
 
 /**
  * Stripe-Signature is "t=<seconds>,v1=<hex>[,v1=<hex>]": an HMAC-SHA256 of "<t>.<raw body>"

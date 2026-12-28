@@ -1,5 +1,5 @@
 scheduled jobs: pg_cron is off
-337 objects, fingerprint 9eec86c7636f
+343 objects, fingerprint 311d80531695
 constraint audit_log.audit_log_company_id_fkey 328812a1 
 constraint audit_log.audit_log_pkey 4c6419b3 
 constraint companies.companies_business_type_check bb0e8062 
@@ -95,6 +95,8 @@ constraint published_maps.published_maps_map_id_fkey dba32ac9
 constraint published_maps.published_maps_pkey d49b11e4 
 constraint published_maps.published_maps_private_unless_live aac6dc9e 
 constraint published_maps.published_maps_published_by_fkey f9035883 
+constraint stripe_events.stripe_events_id_check 9a7bb1c7 
+constraint stripe_events.stripe_events_pkey 4c6419b3 
 constraint support_files.support_files_message_id_fkey 23924338 
 constraint support_files.support_files_name_check 8e7487be 
 constraint support_files.support_files_path_key 54c3333d 
@@ -185,6 +187,7 @@ function maps_after_move() 430a7bda
 function maps_assign_slot() 9c7f8258 
 function maps_before_write() deafe54c authenticated
 function maps_private_unless_live() d5215e7c 
+function mark_stripe_event_handled(p_id text) bf59c92d 
 function mark_support_ticket_seen(p_ticket uuid) 0b715575 authenticated
 function move_member(p_company uuid, p_email text, p_from uuid, p_to uuid) 4aa0d718 authenticated
 function my_locations() f14a06f2 authenticated
@@ -215,6 +218,7 @@ function site_live_map_count(p_facility uuid, p_except uuid) e252063b
 function slugify(p text) bd8e2aba authenticated
 function space_count(m maps) 511d47c5 authenticated
 function space_count(p published_maps) 58e8ae71 authenticated
+function stripe_event_handled(p_id text) c103d0dd 
 function support_unread() 76e4a3f2 authenticated
 function take_form_send(p_form text, p_daily_limit integer) 5a66b30e 
 function ticket_file_space(p_company uuid) d0a1b21f authenticated
@@ -264,6 +268,7 @@ index paused_memberships_user_id_idx da6981e5
 index platform_admins_pkey 12df5d77 
 index published_maps_company_id 62565497 
 index published_maps_pkey cb5e3b79 
+index stripe_events_pkey d2bb3b59 
 index support_files_message 5388df42 
 index support_files_path_key 948d160e 
 index support_files_pkey 54682e20 
@@ -320,6 +325,7 @@ table paused_invitations 2826f599 true
 table paused_memberships d80c1b71 true
 table platform_admins f26bdfe2 true
 table published_maps 56059395 true
+table stripe_events 8252070d true
 table support_files 2481c018 true
 table support_messages ecfaaea5 true
 table support_tickets 16e14807 true

@@ -275,6 +275,31 @@ describe('POST /api/stripe-webhook', () => {
     const send = vi.fn(async () => new Response('{}', { status: 500 }));
     expect((await stripeWebhook(await signed(paid), env, send, NOW)).status).toBe(500);
   });
+  it('sends no second email when Stripe delivers the same event again, and records an event only once its email went out', async () => {
+    const withDb = { ...env, SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_x' };
+    const handled = new Set<string>();
+    const db = (mailOk: boolean) =>
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const id = () => (JSON.parse(String(init?.body)) as { p_id: string }).p_id;
+        if (url.endsWith('/rpc/stripe_event_handled')) return new Response(String(handled.has(id())), { status: 200 });
+        if (url.endsWith('/rpc/mark_stripe_event_handled')) handled.add(id());
+        if (url.includes('resend')) return new Response('{}', { status: mailOk ? 200 : 500 });
+        return new Response('[]', { status: 200 });
+      });
+    const mails = (send: ReturnType<typeof db>) => send.mock.calls.filter(([url]) => String(url).includes('resend'));
+    const event = { ...paid, id: 'evt_repeat_1' };
+    const failed = db(false);
+    expect((await stripeWebhook(await signed(event), withDb, failed, NOW)).status).toBe(500);
+    expect(handled.has('evt_repeat_1')).toBe(false);
+    const first = db(true);
+    expect((await stripeWebhook(await signed(event), withDb, first, NOW)).status).toBe(200);
+    expect(mails(first)).toHaveLength(1);
+    expect(handled.has('evt_repeat_1')).toBe(true);
+    const repeat = db(true);
+    const res = await stripeWebhook(await signed(event), withDb, repeat, NOW);
+    expect(await res.json()).toEqual({ received: true, repeat: true });
+    expect(mails(repeat)).toHaveLength(0);
+  });
   it('ignores events it does not act on', async () => {
     const send = vi.fn();
     expect(
