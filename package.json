@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p . && vite build",
+    "build": "tsc -p . && vite build && scripts/check-no-source-maps.sh dist",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "lint": "eslint .",

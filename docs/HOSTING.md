@@ -7,6 +7,8 @@ from 2026-11-24.
 How it works:
 
 - `scripts/build-deploy.sh --cloudflare` builds everything into `_site/` (same build GitHub Pages used).
+  It stops if the result holds a source map (`scripts/check-no-source-maps.sh`), because a source map would
+  publish our readable source code. `npm run build`, which CI runs, has the same check.
 - `wrangler.jsonc` describes a Cloudflare Worker that only serves those files. Unknown addresses get the
   site's `404.html` with a real 404 status; `/app` redirects to `/app/`.
 - `deploy/cloudflare/_headers` adds security headers (HTTPS only, no framing by other sites, no camera,
