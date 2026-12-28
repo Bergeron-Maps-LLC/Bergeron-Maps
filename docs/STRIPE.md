@@ -43,6 +43,9 @@ tests in `src/cloud/stripe-worker.test.ts` and `src/cloud/accounts-worker.test.t
    Monthly renewals, retries of failed cards and receipts are Stripe Billing's job; nothing in our code
    runs them. Stripe's Customer portal lets customers change their card or cancel.
 
+   Stripe can deliver the same event more than once. Once an event's emails have gone out, its id is
+   kept for 30 days in `stripe_events` (`worker/events.js`), and a repeat of it sends nothing.
+
 Each order records `term_months` (6 or 12) in the Checkout and subscription metadata, and the order
 email shows it. Every order gets the same setup, whatever its size (Alex, 2026-12-17). Stripe bills monthly either way; the term is for the agreement.
 
