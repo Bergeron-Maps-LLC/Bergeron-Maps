@@ -22,6 +22,21 @@ export const reply = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/**
+ * A name a customer typed (company, site), made safe to put in an email we send. esc() stops HTML;
+ * this stops the rest: hidden and right-to-left characters that can disguise text, line breaks, web
+ * addresses that mail apps would turn into links under our name, and paragraphs posing as a name.
+ */
+export function emailName(s, max = 80) {
+  const plain = String(s ?? '')
+    // \p{Cc} is every control character (line breaks, tabs); \p{Cf} the invisible format ones
+    // (zero-width spaces, right-to-left overrides).
+    .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
+    .replace(/\b(?:https?:\/\/|www\.)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length > max ? `${plain.slice(0, max - 3).trimEnd()}...` : plain;
+}
 export const FONT = 'font-family:Arial,Helvetica,sans-serif;';
 
 /** Same frame as the sign-in emails in supabase/email-templates/: logo bar, white card, small footer. */

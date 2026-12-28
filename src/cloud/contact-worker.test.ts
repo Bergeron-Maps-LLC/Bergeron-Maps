@@ -128,7 +128,7 @@ describe('POST /api/access', () => {
       body: JSON.stringify(body),
     });
   /** A fake Supabase + Resend: list_members answers `members` (or refuses), and every call is recorded. */
-  const fake = (members: unknown[] | null) => {
+  const fake = (members: unknown[] | null, sites: unknown[] = [other, site], companyName = 'Company') => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fn = vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -136,8 +136,8 @@ describe('POST /api/access', () => {
       if (url.endsWith('/rpc/list_members')) return members ? json(members) : json({ message: 'no' }, 403);
       if (url.endsWith('/auth/v1/user')) return json({ id: 'bbbbbbbb-0000-4000-8000-000000000001' });
       if (url.endsWith('/rpc/take_form_send')) return json(JSON.parse(String(init.body)).p_daily_limit > 0);
-      if (url.includes('/companies?')) return json([{ name: 'Company' }]);
-      if (url.includes('/facilities?')) return json([other, site]);
+      if (url.includes('/companies?')) return json([{ name: companyName }]);
+      if (url.includes('/facilities?')) return json(sites);
       if (url === 'https://api.resend.com/emails') return json({ id: 'e1' });
       return json({}, 404);
     });
@@ -156,6 +156,30 @@ describe('POST /api/access', () => {
     expect(mail.text).toContain('https://bergeronmaps.com/app/#/site-name');
     expect(mail.html).toContain('lockup.png');
     expect(mail.text).not.toContain('Other Site');
+  });
+  it('cleans the names an owner typed before they go in the email', async () => {
+    const tricky = {
+      ...site,
+      name: `Site\u202eName\nVerify your account at https://www.evil.example now ${'x'.repeat(200)}`,
+    };
+    const { fn, calls } = fake([{ email: 'pat@example.com', role: 'manager', facility_ids: [site.id] }], [tricky]);
+    expect((await access(req({ company, email: 'pat@example.com' }), aEnv, fn)).status).toBe(200);
+    const mail = JSON.parse(String(calls.find((c) => c.url.includes('resend'))!.init.body));
+    for (const part of [mail.subject, mail.text, mail.html]) {
+      expect(part).not.toMatch(/https:\/\/www\.evil|\u202e|x{80}/);
+    }
+    expect(mail.subject).toContain('Site Name Verify your account at evil.example now');
+    expect(mail.subject).toContain('...');
+  });
+  it('a company name made only of hidden characters reads as "your company"', async () => {
+    const { fn, calls } = fake(
+      [{ email: 'r@example.com', role: 'manager', facility_ids: null }],
+      [site],
+      '\u200b\u200b',
+    );
+    expect((await access(req({ company, email: 'r@example.com' }), aEnv, fn)).status).toBe(200);
+    const mail = JSON.parse(String(calls.find((c) => c.url.includes('resend'))!.init.body));
+    expect(mail.text).toContain('manage every site in your company');
   });
   it('links to this site even when a script sends another allowed Origin', async () => {
     const { fn, calls } = fake([{ email: 'pat@example.com', role: 'manager', facility_ids: [site.id] }]);

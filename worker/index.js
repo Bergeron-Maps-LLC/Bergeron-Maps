@@ -25,6 +25,7 @@ import {
   EMAIL,
   reply,
   esc,
+  emailName,
   shell,
   button,
   overFormLimit,
@@ -191,8 +192,9 @@ export async function access(request, env, send = fetch) {
     db(`companies?id=eq.${company}&select=name`),
     db(`facilities?company_id=eq.${company}&select=id,name,slug&order=name`),
   ]);
-  const companyName = (co.ok && (await co.json())[0]?.name) || 'your company';
-  const sites = fac.ok ? await fac.json() : [];
+  // Names come from what an owner typed, so they pass through emailName before going in the email.
+  const companyName = emailName((co.ok && (await co.json())[0]?.name) || '') || 'your company';
+  const sites = (fac.ok ? await fac.json() : []).map((f) => ({ ...f, name: emailName(f.name) || f.slug }));
   const ids = person.facility_ids;
   const theirs = ids ? sites.filter((f) => ids.includes(f.id)) : [];
   // ?lang= opens the app, and so the sign-in screen and its first email, in that language. The link
@@ -201,7 +203,7 @@ export async function access(request, env, send = fetch) {
   const app = `${new URL(request.url).origin}/app/${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`;
   const one = ids && ids.length === 1 && theirs[0];
   const link = one ? `${app}#/${one.slug}` : app;
-  const where = one ? one.name : ids && theirs.length ? theirs.map((f) => f.name).join(words.comma) : companyName;
+  const where = one ? one.name : ids && theirs.length ? emailName(theirs.map((f) => f.name).join(words.comma), 300) : companyName;
   const role = person.role;
   const kind = role === 'employee' ? 'view' : role === 'owner' || !ids ? 'manageAll' : 'manage';
   const subject = words.access.subject(one ? one.name : companyName);
