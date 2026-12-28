@@ -77,8 +77,10 @@ export function attachMotion(container: HTMLElement, { appear = false }: MotionO
   if (setPosition) container.style.position = 'relative';
   // Leaving copies sit behind everything else in the container (z-index -1), so cards and rows moving
   // into their place cover them instead of overlapping. isolate keeps them above the container's own background.
+  // Only while a copy is there: an isolated container traps the menus that open inside it (a row's More
+  // menu), so whatever comes after the container, such as the Add site button, would draw over them.
   const setIsolation = getComputedStyle(container).isolation !== 'isolate';
-  if (setIsolation) container.style.isolation = 'isolate';
+  let leaving = 0;
   const boxes = new Map<Element, Box>();
   let height = container.offsetHeight;
   const heightAnim: { current: Animation | null } = { current: null };
@@ -132,13 +134,20 @@ export function attachMotion(container: HTMLElement, { appear = false }: MotionO
       boxSizing: 'border-box',
       zIndex: '-1',
     });
+    if (setIsolation && leaving++ === 0) container.style.isolation = 'isolate';
     container.appendChild(ghost);
     const a = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: MOTION.exit,
       easing: MOTION.easing,
       fill: 'forwards',
     });
-    const done = () => ghost.remove();
+    let gone = false;
+    const done = () => {
+      if (gone) return;
+      gone = true;
+      ghost.remove();
+      if (setIsolation && --leaving === 0) container.style.isolation = '';
+    };
     a.onfinish = done;
     a.oncancel = done;
   };
