@@ -78,5 +78,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     setupFiles: ['src/test-setup.ts'],
+    // The route matrix and repo-wide scans run for several seconds of plain computing. Vitest 2 never
+    // stopped a test that blocked like that; Vitest 3 and later fail it after testTimeout (5 s by default).
+    testTimeout: 60_000,
   },
 });

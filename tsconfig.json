@@ -13,7 +13,8 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    // Node types are for the tests that read repo files (node:fs). Vite 5 brought them in on its own; Vite 8 does not.
+    "types": ["vite/client", "node"]
   },
   "include": ["src"]
 }
