@@ -38,7 +38,7 @@ The domain is registered with **Porkbun**.
 
 ## 2. GitHub Pages
 
-1. github.com/KeganBerg/Bergeron-Maps → **Settings → Pages**.
+1. github.com/Bergeron-Maps-LLC/Bergeron-Maps → **Settings → Pages**.
 2. Under **Custom domain**, type `bergeronmaps.com` and **Save**. GitHub runs a DNS check; it can take from a few
    minutes up to an hour after step 1 to pass.
 3. When the check passes, tick **Enforce HTTPS** (the box becomes clickable once GitHub has issued the

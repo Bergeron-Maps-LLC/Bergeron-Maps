@@ -42,7 +42,7 @@ costs nothing and means a restore can never leave you worse off than you are now
       Direct connection: GitHub can't reach the direct one.
    2. Make up a long passphrase (for example five random words) and save it in your password manager. Without
       it the backups can't be opened, by anyone, including you.
-   3. github.com/KeganBerg/Bergeron-Maps → **Settings → Secrets and variables → Actions → New repository
+   3. github.com/Bergeron-Maps-LLC/Bergeron-Maps → **Settings → Secrets and variables → Actions → New repository
       secret**: `SUPABASE_DB_URL` = the URI from step 1, and `BACKUP_PASSPHRASE` = the passphrase.
    4. **Actions → Nightly database backup → Run workflow**, and check it goes green.
 
@@ -142,7 +142,7 @@ This is what the 2026-11-19 drill rehearsed. Budget about an hour.
 Brings back everything as of that night, sign-ins included, so nobody has to be invited again. Claude can do
 these steps with you; they need a computer with PostgreSQL's command-line tools (version 17).
 
-1. **Get the file.** github.com/KeganBerg/Bergeron-Maps → **Actions → Nightly database backup** → the newest
+1. **Get the file.** github.com/Bergeron-Maps-LLC/Bergeron-Maps → **Actions → Nightly database backup** → the newest
    green run from before the problem → **Artifacts** → download it, and unzip the download.
 2. **Open it** (asks for the passphrase):
    `gpg -d bergeron-maps-db-<time>.tar.gpg | tar -xf -` → a `backup/` folder with `public.dump`,

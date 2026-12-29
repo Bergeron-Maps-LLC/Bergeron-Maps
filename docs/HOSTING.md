@@ -35,7 +35,7 @@ bergeronmaps.com.
 4. **API token.** Top-right profile icon → **My Profile → API Tokens → Create Token** → template
    **Edit Cloudflare Workers** → **Use template**. Under Account Resources pick your account; under Zone
    Resources pick **All zones** → **Continue to summary → Create Token**. Copy the token (it is shown once).
-5. **Give both to GitHub.** github.com/KeganBerg/Bergeron-Maps → **Settings → Secrets and variables →
+5. **Give both to GitHub.** github.com/Bergeron-Maps-LLC/Bergeron-Maps → **Settings → Secrets and variables →
    Actions → New repository secret**:
    - `CLOUDFLARE_API_TOKEN` = the token
    - `CLOUDFLARE_ACCOUNT_ID` = the account ID
@@ -73,6 +73,6 @@ records from `docs/DOMAIN.md`.
 
 ### D. After a week with no problems
 
-15. github.com/KeganBerg/Bergeron-Maps → **Settings → Pages** → unpublish. Done 2026-12-02, and
+15. github.com/Bergeron-Maps-LLC/Bergeron-Maps → **Settings → Pages** → unpublish. Done 2026-12-02, and
     `.github/workflows/pages.yml` was removed. Old `keganberg.github.io/Bergeron-Maps/` links stop redirecting at that
     point; bergeronmaps.com links are unaffected.
