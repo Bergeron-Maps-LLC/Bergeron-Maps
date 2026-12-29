@@ -69,23 +69,70 @@ export function readableColor(hex: string): { color: string; text: string; adjus
   return { color, text: textOn(color), adjusted: color !== hex };
 }
 
+/**
+ * The brand color as text on white pages (links, selected tabs, focus rings): the color itself when
+ * it reads there, otherwise darkened a little at a time until it does. Buttons keep the color.
+ */
+export function inkOnWhite(hex: string): string {
+  let color = hex;
+  for (let step = 0; step < 40 && contrast(color, WHITE) < READABLE; step++)
+    color = toHex(channels(color).map((v) => v * 0.94));
+  return color;
+}
+
+/** Lines, washes and the saved tick on the top bar, in its text color (light bar: dark ones). */
+function barParts(text: string): Record<string, string> {
+  const dark = text !== WHITE;
+  return dark
+    ? {
+        '--chrome-line': 'rgba(15, 23, 42, 0.25)',
+        '--chrome-soft': 'rgba(15, 23, 42, 0.06)',
+        '--chrome-ok': '#15803d',
+        '--chrome-hi-bg': '#111827',
+        '--chrome-hi-text': WHITE,
+      }
+    : {
+        '--chrome-line': 'rgba(255, 255, 255, 0.3)',
+        '--chrome-soft': 'rgba(255, 255, 255, 0.12)',
+        '--chrome-ok': '#c8f2d2',
+        '--chrome-hi-bg': WHITE,
+        '--chrome-hi-text': '#000000',
+      };
+}
+
 /** The CSS variables the branded app uses (the same names as styles.css), from the saved colors. */
 export function brandVars(b: Pick<Branding, 'brandColor' | 'barColor'>): Record<string, string> {
   const vars: Record<string, string> = {};
-  if (b.brandColor) {
-    const p = readableColor(b.brandColor);
+  const p = b.brandColor ? readableColor(b.brandColor) : null;
+  const bar = b.barColor ? readableColor(b.barColor) : null;
+  if (p) {
+    const ink = inkOnWhite(p.color);
     Object.assign(vars, {
       '--primary': p.color,
       '--primary-hover': toHex(channels(p.color).map((v) => v * 0.85)),
       // A faint wash of the brand color for the selected side bar item: 12% over white.
       '--primary-soft': toHex(channels(p.color).map((v) => 255 - (255 - v) * 0.12)),
+      '--primary-ink': ink,
       '--on-primary': p.text,
-      '--focus': p.color,
+      '--focus': ink,
     });
   }
-  if (b.barColor) {
-    const bar = readableColor(b.barColor);
-    Object.assign(vars, { '--chrome': bar.color, '--chrome-text': bar.text, '--chrome-border': bar.color });
+  if (bar)
+    Object.assign(vars, {
+      '--chrome': bar.color,
+      '--chrome-text': bar.text,
+      '--chrome-border': bar.color,
+      ...barParts(bar.text),
+    });
+  // The main button on the top bar (Publish): the brand color, unless it would vanish into the bar.
+  if (p) {
+    const onBar = !bar || contrast(p.color, bar.color) >= 1.5;
+    Object.assign(
+      vars,
+      onBar
+        ? { '--chrome-btn': p.color, '--chrome-btn-text': p.text }
+        : { '--chrome-btn': bar!.text, '--chrome-btn-text': bar!.color },
+    );
   }
   return vars;
 }

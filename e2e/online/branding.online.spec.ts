@@ -172,3 +172,16 @@ test('visitors on a public link see the company’s logo and colors', async ({ p
   await expect(page.locator('html')).toHaveCSS('--primary', '#0f766e');
   await expect(page).toHaveTitle('Company Parking');
 });
+
+test('a light top bar keeps everything on it readable, and a light brand color reads as text', async ({ page }) => {
+  const db = new MockSupabase(page);
+  brandedCompany(db);
+  db.branding.set(COMPANY.id, { ...db.branding.get(COMPANY.id), brand_color: '#f59e0b', bar_color: '#ffffff' });
+  await db.install(USERS.owner);
+  await page.goto('/');
+  // The account button and its border take the bar's dark text, not the navy bar's white.
+  await expect(page.locator('.account-btn')).toHaveCSS('color', 'rgb(15, 23, 42)');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
+  const ink = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary-ink'));
+  expect(ink).not.toBe('#f59e0b');
+});
