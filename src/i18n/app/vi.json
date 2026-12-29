@@ -1813,7 +1813,7 @@
   "Turn off white-label?": "Tắt nhãn trắng?",
   "Turn on white-label?": "Bật nhãn trắng?",
   "{company} goes back to the standard look. Their branding is kept in case it is turned on again.": "{company} trở về giao diện tiêu chuẩn. Thương hiệu của họ được giữ lại phòng khi bật lại.",
-  "Only turn this on once {company} has paid the white-label fee. Their account lead can then set up their logo and colors from Branding.": "Chỉ bật khi {company} đã trả phí nhãn trắng. Sau đó người phụ trách tài khoản của họ có thể thiết lập logo và màu sắc trong Thương hiệu.",
+  "Their account lead can then set up their logo and colors from Branding.": "Sau đó người phụ trách tài khoản của họ có thể thiết lập logo và màu sắc trong Thương hiệu.",
   "The payment page could not be opened.": "Không mở được trang thanh toán.",
   "The invoice could not be sent.": "Không gửi được hóa đơn.",
   "The invoice could not be sent. Check your connection.": "Không gửi được hóa đơn. Hãy kiểm tra kết nối.",

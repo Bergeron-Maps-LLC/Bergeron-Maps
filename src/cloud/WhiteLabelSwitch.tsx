@@ -5,9 +5,9 @@ import { setWhiteLabel, useBranding } from './brandingStore';
 import { MapAddressAdmin } from './MapAddressAdmin';
 
 /**
- * All accounts: whether the company has the paid white-label add-on, and the admin's switch for
- * it. Turning it on lets the account lead set up branding (cloud/BrandingPage.tsx); turning it off
- * (they stopped paying or left) hides the Branding page and keeps what they set.
+ * All accounts: whether the company's own branding is on, and the admin's switch for it. It comes
+ * with the product and is on for every company (migration 20261229030000); turning it off (for
+ * example when a client leaves, MSA 18.5) hides the Branding page and keeps what they set.
  */
 export function WhiteLabelSwitch({
   companyId,
@@ -48,10 +48,7 @@ export function WhiteLabelSwitch({
                 ? t('{company} goes back to the standard look. Their branding is kept in case it is turned on again.', {
                     company: companyName,
                   })
-                : t(
-                    'Only turn this on once {company} has paid the white-label fee. Their account lead can then set up their logo and colors from Branding.',
-                    { company: companyName },
-                  )
+                : t('Their account lead can then set up their logo and colors from Branding.', { company: companyName })
             }
             confirmLabel={on ? t('Turn off') : t('Turn on')}
             danger={on}

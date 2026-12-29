@@ -70,7 +70,15 @@ const addFile = (who: string, name: string) =>
   as(who, `insert into storage.objects (bucket_id, name) values ('brand-assets', $1)`, [name]);
 
 let seq = 0;
-let w: { staff: string; lead: string; regional: string; employee: string; outsider: string; company: string };
+let w: {
+  staff: string;
+  lead: string;
+  regional: string;
+  employee: string;
+  outsider: string;
+  company: string;
+  startedOn: boolean;
+};
 
 beforeEach(async () => {
   seq++;
@@ -88,7 +96,19 @@ beforeEach(async () => {
   );
   await as(lead, `select public.add_member($1, $2, 'manager')`, [company, `regional${seq}@company.test`]);
   await as(lead, `select public.add_member($1, $2, 'employee')`, [company, `valet${seq}@company.test`]);
-  w = { staff, lead, regional, employee, outsider, company };
+  // White-label comes with the product (migration 20261229030000), so a new company starts with it
+  // on. The tests below start from off to check what the switch still does.
+  const [{ enabled: startedOn }] = (
+    await db.query<{ enabled: boolean }>('select enabled from company_branding where company_id = $1', [company])
+  ).rows;
+  await as(staff, 'select public.admin_set_white_label($1, false)', [company]);
+  w = { staff, lead, regional, employee, outsider, company, startedOn };
+});
+
+describe('white-label comes with the product (migration 20261229030000)', () => {
+  it('a new company starts with it on', () => {
+    expect(w.startedOn).toBe(true);
+  });
 });
 
 describe('turning white-label on', () => {

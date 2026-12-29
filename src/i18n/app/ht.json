@@ -1813,7 +1813,7 @@
   "Turn off white-label?": "Dezaktive mak blanch?",
   "Turn on white-label?": "Aktive mak blanch?",
   "{company} goes back to the standard look. Their branding is kept in case it is turned on again.": "{company} retounen nan aparans nòmal la. Mak yo a kenbe si yo ta aktive l ankò.",
-  "Only turn this on once {company} has paid the white-label fee. Their account lead can then set up their logo and colors from Branding.": "Aktive sa a sèlman lè {company} fin peye frè mak blanch lan. Apre sa, responsab kont yo a ka konfigire logo ak koulè yo nan Mak.",
+  "Their account lead can then set up their logo and colors from Branding.": "Apre sa, responsab kont yo a ka konfigire logo ak koulè yo nan Mak.",
   "The payment page could not be opened.": "Nou pa t ka louvri paj peman an.",
   "The invoice could not be sent.": "Nou pa t ka voye fakti a.",
   "The invoice could not be sent. Check your connection.": "Nou pa t ka voye fakti a. Tcheke koneksyon ou.",

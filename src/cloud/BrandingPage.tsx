@@ -10,7 +10,7 @@ import { useBrandPreviewMap } from './useBrandPreviewMap';
 import { MapAddress } from './MapAddress';
 
 /**
- * Branding, for the account lead of a company that bought the white-label add-on: what is set
+ * Branding, for the account lead (white-label comes with the product, on unless an admin turned it off): what is set
  * today, with a live preview, and the button that opens the branding window.
  */
 export function BrandingPage({

@@ -1813,7 +1813,7 @@
   "Turn off white-label?": "关闭白标？",
   "Turn on white-label?": "开启白标？",
   "{company} goes back to the standard look. Their branding is kept in case it is turned on again.": "{company} 将恢复标准外观。其品牌设置会保留，以便再次开启时使用。",
-  "Only turn this on once {company} has paid the white-label fee. Their account lead can then set up their logo and colors from Branding.": "请在 {company} 支付白标费用后再开启。之后其账户负责人可以在“品牌”中设置标志和颜色。",
+  "Their account lead can then set up their logo and colors from Branding.": "之后其账户负责人可以在“品牌”中设置标志和颜色。",
   "The payment page could not be opened.": "无法打开付款页面。",
   "The invoice could not be sent.": "无法发送发票。",
   "The invoice could not be sent. Check your connection.": "无法发送发票。请检查网络连接。",
