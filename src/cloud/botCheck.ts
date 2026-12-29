@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * The bot check on the sign-in screen (Cloudflare Turnstile, free). Without it a script can ask for
@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
  *
  * Off until the build has a site key (VITE_TURNSTILE_SITE_KEY, the GitHub variable TURNSTILE_SITE_KEY):
  * then the sign-in screen sends no token, as before. Most people never see the check; Turnstile shows
- * a small box only when it is unsure.
+ * a small box only when it is unsure, and the send button waits until it is done (`ready`).
  */
 export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() || '';
 export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -21,9 +21,12 @@ interface Turnstile {
     options: {
       sitekey: string;
       appearance: 'interaction-only';
+      size: 'flexible';
       callback: (token: string) => void;
       'expired-callback': () => void;
       'error-callback': () => void;
+      'before-interactive-callback': () => void;
+      'after-interactive-callback': () => void;
     },
   ): string;
   reset(widgetId: string): void;
@@ -61,12 +64,19 @@ const WAIT_MS = 15000;
  * Puts the bot check in the element `box` points at, while `active` (that element is on screen). `token()` answers the check's token (waiting for
  * it while Turnstile is still deciding), or undefined when the check is off or didn't finish; each
  * token works once, so the check starts over after every use.
+ *
+ * `ready` is false while Turnstile is still deciding, so the send button can't be pressed before the
+ * check is done. It turns true when the check is off, passed, or broken (blocked script or a Turnstile
+ * error): then a press still goes through and Supabase's answer says what went wrong, instead of a
+ * button that never unlocks. `asking` is true while Turnstile shows its "Verify you are human" box.
  */
 export function useBotCheck(active: boolean) {
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ api?: Turnstile; id?: string; token?: string; waiting: ((t?: string) => void)[] }>({
     waiting: [],
   });
+  const [ready, setReady] = useState(!TURNSTILE_SITE_KEY);
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     const el = box.current;
@@ -74,8 +84,14 @@ export function useBotCheck(active: boolean) {
     const s = state.current;
     const settle = (token?: string) => {
       s.token = token;
+      setReady(!!token);
       if (token) s.waiting.splice(0).forEach((done) => done(token));
     };
+    const broken = () => {
+      s.token = undefined;
+      setReady(true);
+    };
+    setReady(false);
     let gone = false;
     loadTurnstile().then(
       (api) => {
@@ -84,17 +100,24 @@ export function useBotCheck(active: boolean) {
         s.id = api.render(el, {
           sitekey: TURNSTILE_SITE_KEY,
           appearance: 'interaction-only',
+          size: 'flexible',
           callback: settle,
           'expired-callback': () => settle(undefined),
-          'error-callback': () => settle(undefined),
+          'error-callback': broken,
+          'before-interactive-callback': () => setAsking(true),
+          'after-interactive-callback': () => setAsking(false),
         });
       },
-      () => s.waiting.splice(0).forEach((done) => done(undefined)),
+      () => {
+        broken();
+        s.waiting.splice(0).forEach((done) => done(undefined));
+      },
     );
     return () => {
       gone = true;
       if (s.api && s.id) s.api.remove(s.id);
       s.api = s.id = s.token = undefined;
+      setAsking(false);
     };
   }, [active]);
 
@@ -109,9 +132,12 @@ export function useBotCheck(active: boolean) {
       }));
     // Used up once sent: start a fresh check for the next press.
     s.token = undefined;
-    if (s.api && s.id) s.api.reset(s.id);
+    if (s.api && s.id) {
+      setReady(false);
+      s.api.reset(s.id);
+    }
     return t;
   };
 
-  return { box, token };
+  return { box, token, ready, asking };
 }
