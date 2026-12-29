@@ -1,5 +1,5 @@
 // One small helper for calling Stripe's API over fetch, shared by the checkout, the webhook
-// and the referral code. Stripe takes form-encoded bodies and answers JSON.
+// and the billing calls. Stripe takes form-encoded bodies and answers JSON.
 
 const STRIPE_API = 'https://api.stripe.com/v1';
 // Pinned so a Stripe-side upgrade can't change what these calls return.

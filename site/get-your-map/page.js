@@ -107,7 +107,7 @@
     var saved = load();
     apply(saved);
     apply({ n: q.get('n'), term: q.get('term'), kind: q.get('site') });
-    if (saved) { $('co').value = saved.company || ''; $('nm').value = saved.name || ''; $('em').value = saved.email || ''; $('ref').value = saved.ref || ''; }
+    if (saved) { $('co').value = saved.company || ''; $('nm').value = saved.name || ''; $('em').value = saved.email || ''; }
     render();
 
     $('plus').onclick = function () { if (state.n < MAX) { state.n++; render(); } };
@@ -184,7 +184,7 @@
     $('back1').onclick = function () { show(1); };
     $('f2').addEventListener('submit', function (e) {
       e.preventDefault();
-      var err = $('f2-err'), company = $('co').value.trim(), name = $('nm').value.trim(), email = $('em').value.trim(), ref = $('ref').value.trim();
+      var err = $('f2-err'), company = $('co').value.trim(), name = $('nm').value.trim(), email = $('em').value.trim();
       ['co', 'nm', 'em'].forEach(function (id) { $(id).removeAttribute('aria-invalid'); });
       if (!company) { $('co').setAttribute('aria-invalid', 'true'); $('co').focus(); return fail(err, 'Add your company name.'); }
       if (!name) { $('nm').setAttribute('aria-invalid', 'true'); $('nm').focus(); return fail(err, 'Add your name.'); }
@@ -193,11 +193,10 @@
       if (!$('agree').checked) { $('agree').setAttribute('aria-invalid', 'true'); $('agree').focus(); return fail(err, 'Tick the box to agree to the Customer Agreement.'); }
       $('agree').removeAttribute('aria-invalid');
       err.hidden = true;
-      save({ company: company, name: name, email: email, ref: ref });
+      save({ company: company, name: name, email: email });
       var btn = $('pay');
       btn.disabled = true; btn.textContent = 'Opening secure payment…';
       var body = { company: company, name: name, email: email, locations: state.n, term: Number(state.term), returnPath: '/get-your-map/', agreedToTerms: true, lang: siteLanguage };
-      if (ref) body.referralCode = ref;
       body.businessType = state.kind;
       try { body.source = JSON.parse(sessionStorage.getItem('bm-source') || 'null') || undefined; } catch { /* none */ }
       fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })

@@ -116,16 +116,6 @@ sent twice.
 
 `GET /api/checkout-test` is a bare test form that only works with a test key and isn't linked from the site.
 
-## Referral codes (1 month free)
-
-Every paid order gets a referral code such as `BM-7KQ2MX`, saved on the Stripe customer
-(metadata `referral_code`) and shown in the order email so it can be passed to the customer.
-When a new buyer enters someone's code, the order is marked `referred_by` that customer, and once
-the new order is paid the referrer gets one month free: a credit equal to one month of their own
-subscription, which Stripe takes off their next invoice. The new buyer pays normal prices. A code
-can't be used on your own email, and a repeated webhook never credits twice (idempotency key per
-Checkout page). Code: `worker/referrals.js`.
-
 ## The 10-day grace period
 
 Stripe retries a failed monthly payment by itself. Set the retries to end after 10 days (step 8);
@@ -207,7 +197,7 @@ Never paste keys in chat. They go straight from Stripe into Cloudflare.
 3. **Restricted key.** Developers → API keys → **Create restricted key**, name it "bergeronmaps.com
    website". Set **Checkout Sessions: Write**, **Customers: Write**, **Subscriptions: Write**,
    **Invoices: Write**, **Products: Read**, **Prices: Read** and **Customer portal: Write**; leave everything else at None. (Customers and
-   Subscriptions are for referral codes, credits, the app's Billing page and invoiced sales; Invoices for the pay link in reminders and for sending New sale invoices; Customer portal for the Billing page's "Change card or see invoices" button.) Create it and keep the `rk_test_…` value on screen for step 5.
+   Subscriptions are for the app's Billing page and invoiced sales; Invoices for the pay link in reminders and for sending New sale invoices; Customer portal for the Billing page's "Change card or see invoices" button.) Create it and keep the `rk_test_…` value on screen for step 5.
 4. **Webhook.** Developers → Webhooks → **Add destination** → your account → choose these events:
    the twelve in the table above. Endpoint URL `https://bergeronmaps.com/api/stripe-webhook`. After saving,
    reveal the **Signing secret** (`whsec_…`).
