@@ -6,6 +6,7 @@
 // Resend's free plan sends 100 emails a day in all, sign-in emails included, so this sends at most
 // DAILY_EMAILS a day and the daily cron (worker/index.js "scheduled") sends the rest the next day.
 // Who was emailed is kept in maintenance_emails (migration 20261208030000), so nobody gets two.
+import { brandEmail, emailBrands } from './emailBrand.js';
 import { ORIGIN, reply, esc, serviceHeaders } from './shared.js';
 import { customerLanguage, letter, heading, para, greeting } from './emailParts.js';
 import { emailWords } from '../src/i18n/emails.ts';
@@ -79,11 +80,13 @@ async function emailWindow(env, send, id, now) {
   const budget = Math.max(0, DAILY_EMAILS - (await today.json()).length);
   const batch = all.slice(0, budget);
   if (batch.length) {
+    // White-label companies' managers get the notice with their company's brand (emailBrand.js).
+    const brands = await emailBrands(env, send, batch.map((p) => p.user_id));
     // Resend's batch call takes up to 100 emails at once, one per person, so no one sees the others' addresses.
     const res = await send('https://api.resend.com/emails/batch', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify(batch.map((p) => maintenanceEmail(w, p))),
+      body: JSON.stringify(batch.map((p) => brandEmail(maintenanceEmail(w, p), brands.get(p.user_id) ?? null))),
     });
     if (!res.ok) return { error: 'The email service failed' };
     const saved = await db('maintenance_emails', {

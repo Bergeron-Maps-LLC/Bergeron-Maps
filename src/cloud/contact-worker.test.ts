@@ -128,7 +128,7 @@ describe('POST /api/access', () => {
       body: JSON.stringify(body),
     });
   /** A fake Supabase + Resend: list_members answers `members` (or refuses), and every call is recorded. */
-  const fake = (members: unknown[] | null) => {
+  const fake = (members: unknown[] | null, branding: unknown[] = []) => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fn = vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -138,6 +138,7 @@ describe('POST /api/access', () => {
       if (url.endsWith('/rpc/take_form_send')) return json(JSON.parse(String(init.body)).p_daily_limit > 0);
       if (url.includes('/companies?')) return json([{ name: 'Company' }]);
       if (url.includes('/facilities?')) return json([other, site]);
+      if (url.includes('/company_branding?')) return json(branding);
       if (url === 'https://api.resend.com/emails') return json({ id: 'e1' });
       return json({}, 404);
     });
@@ -156,6 +157,19 @@ describe('POST /api/access', () => {
     expect(mail.text).toContain('https://bergeronmaps.com/app/#/site-name');
     expect(mail.html).toContain('lockup.png');
     expect(mail.text).not.toContain('Other Site');
+  });
+  it('a white-label company’s access email carries its name and logo, from its name', async () => {
+    const { fn, calls } = fake(
+      [{ email: 'pat@example.com', role: 'manager', facility_ids: [site.id] }],
+      [{ display_name: 'Company Parking', logo_path: 'c/logo.png', brand_color: '#0f766e', bar_color: '#134e4a' }],
+    );
+    expect((await access(req({ company, email: 'pat@example.com' }), aEnv, fn)).status).toBe(200);
+    expect(calls.find((c) => c.url.includes('/company_branding?'))!.url).toContain('enabled=is.true');
+    const mail = JSON.parse(String(calls.find((c) => c.url.includes('resend'))!.init.body));
+    expect(mail.from).toBe('Company Parking <noreply@bergeronmaps.com>');
+    expect(mail.subject).toBe('You now have access to Site Name on Company Parking');
+    expect(mail.html).toContain('brand-assets/c/logo.png');
+    expect(mail.html).not.toContain('Bergeron Maps');
   });
   it('links to this site even when a script sends another allowed Origin', async () => {
     const { fn, calls } = fake([{ email: 'pat@example.com', role: 'manager', facility_ids: [site.id] }]);
