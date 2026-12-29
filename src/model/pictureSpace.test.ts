@@ -12,7 +12,7 @@ describe('picture space words', () => {
   });
 
   it('says what is used in one line', () => {
-    expect(pictureSpaceLine({ usedBytes: 34 * MB, limitBytes: 100 * MB })).toBe('Map pictures use 34 MB of 100 MB.');
+    expect(pictureSpaceLine({ usedBytes: 34 * MB, limitBytes: 100 * MB })).toBe('Map size: 34 MB of 100 MB.');
     expect(limitInMb({ usedBytes: 0, limitBytes: 250 * MB })).toBe(250);
   });
 

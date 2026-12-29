@@ -1287,10 +1287,6 @@ button.nav-tab { background: none; border-left: 0; border-right: 0; font: inheri
 .welcome-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); }
 .welcome-choice .btn { margin-top: auto; text-decoration: none; }
 .welcome-choice strong { font-size: var(--fs-base); }
-/* New map, "Draw over a photo": pick the sketch photo, with the few things that make tracing work. */
-.photo-start { display: grid; gap: 8px; justify-items: start; }
-.photo-start p { margin: 0; max-width: 100%; }
-.photo-tips { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 /* Training: Bergeron Maps University inside the app (cloud/TrainingPage.tsx, TrainingLesson.tsx,
    TrainingCertificate.tsx). The course page leads with where someone left off, then the videos as a
    list with real pictures from each one; a lesson has the course beside it and a quick check under it. */
