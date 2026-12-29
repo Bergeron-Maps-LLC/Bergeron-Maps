@@ -11,6 +11,7 @@ import {
   readableColor,
   textOn,
   shownBrand,
+  inkOnWhite,
 } from './branding';
 
 const rgba = (...px: number[][]) => px.flatMap((p) => (p.length === 3 ? [...p, 255] : p));
@@ -55,6 +56,23 @@ describe('readable colors', () => {
     expect(v['--chrome']).toBe('#fde68a');
     expect(v['--chrome-text']).toBe(DARK_TEXT);
     expect(brandVars({ brandColor: null, barColor: null })).toEqual({});
+  });
+
+  it('gives a light brand color a darker ink for text on white, and keeps it on buttons', () => {
+    expect(inkOnWhite('#0f766e')).toBe('#0f766e');
+    const amber = brandVars({ brandColor: '#f59e0b', barColor: null });
+    expect(amber['--primary']).toBe('#f59e0b');
+    expect(amber['--on-primary']).toBe(DARK_TEXT);
+    expect(contrast(amber['--primary-ink'], '#ffffff')).toBeGreaterThanOrEqual(READABLE);
+  });
+
+  it('draws lines and washes on a light top bar in dark, and keeps the bar button visible', () => {
+    const v = brandVars({ brandColor: '#0f766e', barColor: '#ffffff' });
+    expect(v['--chrome-line']).toMatch(/^rgba\(15, 23, 42/);
+    expect(v['--chrome-btn']).toBe('#0f766e');
+    const same = brandVars({ brandColor: '#134e4a', barColor: '#134e4a' });
+    expect(same['--chrome-btn']).toBe('#ffffff');
+    expect(same['--chrome-btn-text']).toBe('#134e4a');
   });
 });
 

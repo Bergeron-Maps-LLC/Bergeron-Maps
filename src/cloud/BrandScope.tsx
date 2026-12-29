@@ -34,11 +34,15 @@ export function BrandScope({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [varsKey]);
 
-  // The tab's name and icon.
+  // The tab's name and icon, and the phone browser's bar in the company's top bar color.
+  const barColor = vars['--chrome'] ?? null;
   useEffect(() => {
     if (!brand) return;
     const title = document.title;
     document.title = brand.name;
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const themeBefore = themeMeta?.content;
+    if (themeMeta && barColor) themeMeta.content = barColor;
     const links = tabIcon
       ? [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]')]
       : [];
@@ -49,12 +53,13 @@ export function BrandScope({
     }
     return () => {
       document.title = title;
+      if (themeMeta && themeBefore) themeMeta.content = themeBefore;
       links.forEach((l, i) => {
         if (before[i].href) l.setAttribute('href', before[i].href!);
         if (before[i].type) l.setAttribute('type', before[i].type!);
       });
     };
-  }, [brand?.name, tabIcon]);
+  }, [brand?.name, tabIcon, barColor]);
 
   return <BrandContext.Provider value={brand}>{children}</BrandContext.Provider>;
 }
