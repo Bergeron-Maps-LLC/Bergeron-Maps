@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '../home/AppHeader';
 import { useLanguageInfo, useT } from '../i18n/useLanguage';
 import { deviceTimeZone, EULA_VERSION, needsToAgree } from '../model/eula';
@@ -6,6 +6,7 @@ import { LanguagePicker } from '../ui/LanguagePicker';
 import { signOutHere } from './AccountMenu';
 import { supabase } from './client';
 import { reportError } from '../errors/report';
+import { EulaText } from './EulaText';
 
 /** 'checking' until the database answers; 'new' or 'changed' when the person still has to agree. */
 export type EulaState = 'checking' | 'agreed' | 'new' | 'changed';
@@ -42,7 +43,9 @@ export function useEula(userId: string | null): { state: EulaState; agreed: () =
 }
 
 /**
- * The one-time "I agree" screen after signing in, before anything else in the app. It keeps only
+ * The one-time "I agree" screen after signing in, before anything else in the app: the agreement's
+ * own text in a scroll box, then I agree, which opens once they have scrolled to the end (Kegan,
+ * 2026-12-29: "EULA only, then I agree"). It keeps only
  * what the EULA's acceptance record asks for (migration 20261208030000): who, when and in which time
  * zone, which version, the company and site they were opening, and that they pressed the button.
  */
@@ -61,6 +64,14 @@ export function EulaGate({
   const lang = useLanguageInfo();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  // A screen tall enough to show it all is at its end straight away.
+  const checkEnd = () => {
+    const el = box.current;
+    if (el && el.scrollTop + el.clientHeight >= el.scrollHeight - 8) setAtEnd(true);
+  };
+  useEffect(checkEnd, []);
 
   const agree = async () => {
     setBusy(true);
@@ -82,25 +93,40 @@ export function EulaGate({
   return (
     <div className="home">
       <AppHeader homeLabel={t.homeLabel} lang={lang.htmlLang} />
-      <main className="signin" lang={lang.htmlLang}>
-        <div className="signin-card" data-testid="eula-gate">
-          <div className="signin-head">
-            <h2>{t.eulaTitle}</h2>
-            <p>{state === 'changed' ? t.eulaChanged : t.eulaIntro}</p>
+      <main className="signin eula-signin" lang={lang.htmlLang}>
+        <div className="signin-card eula-card" data-testid="eula-gate">
+          <h2>End User License Agreement</h2>
+          <div
+            className="eula-box"
+            ref={box}
+            onScroll={checkEnd}
+            tabIndex={0}
+            role="region"
+            aria-label="End User License Agreement"
+            lang="en"
+            data-testid="eula-text"
+          >
+            <EulaText />
           </div>
-          <p className="eula-read">
-            <a className="link" href="#/eula" target="_blank" rel="noopener" data-testid="eula-read">
-              {t.eulaRead}
-            </a>
-            {lang.code !== 'en' && <span className="muted"> {t.eulaEnglishOnly}</span>}
-          </p>
+          {!atEnd && (
+            <p className="muted eula-hint" id="eula-hint">
+              {state === 'changed' ? t.eulaChanged : t.eulaIntro}
+              {lang.code !== 'en' && ` ${t.eulaEnglishOnly}`}
+            </p>
+          )}
           {failed && (
             <p className="error-text" role="alert">
               {t.eulaFailed}
             </p>
           )}
           <div className="signin-actions">
-            <button className="btn primary" disabled={busy} onClick={() => void agree()} data-testid="eula-agree">
+            <button
+              className="btn primary"
+              disabled={busy || !atEnd}
+              aria-describedby={atEnd ? undefined : 'eula-hint'}
+              onClick={() => void agree()}
+              data-testid="eula-agree"
+            >
               {t.eulaAgree}
             </button>
             <button className="btn" onClick={() => void signOutHere()} data-testid="eula-sign-out">

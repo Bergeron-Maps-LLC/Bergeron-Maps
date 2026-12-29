@@ -9,6 +9,7 @@
 import { esc, shell, button, FONT } from './shared.js';
 import { customerLanguage } from '../src/i18n/customerEmails/index.ts';
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_TEL } from '../src/support.ts';
+import { AGREEMENT_LINKS } from '../src/legal/agreementLinks.ts';
 
 export { customerLanguage, button };
 
@@ -73,22 +74,9 @@ export function help(words) {
 ${para(words.helpBody(link(`tel:${SUPPORT_TEL}`, SUPPORT_PHONE), link(`mailto:${SUPPORT_EMAIL}`, SUPPORT_EMAIL)))}`;
 }
 
-/**
- * The agreements the buyer accepted on the purchase page's Agreements step, as links, so the
- * customer keeps a copy (Kegan, 2026-12-29). The same pages and order as that step
- * (site/get-your-map/index.html). Their titles stay in English: the documents are English only.
- */
-export const AGREEMENT_LINKS = [
-  ['Customer Agreement (MSA)', 'https://bergeronmaps.com/customer-agreement/'],
-  ['Data processing schedule (DPA)', 'https://bergeronmaps.com/customer-agreement/#exhibit-c'],
-  ['Support and service level schedule (SLA)', 'https://bergeronmaps.com/customer-agreement/#exhibit-b'],
-  ['Acceptable use policy (AUP)', 'https://bergeronmaps.com/customer-agreement/#exhibit-d'],
-  ['End User License Agreement (EULA)', 'https://bergeronmaps.com/app/#/eula'],
-  ['Privacy Policy', 'https://bergeronmaps.com/privacy/'],
-  ['Terms of Use', 'https://bergeronmaps.com/terms/'],
-];
+/** Links to the agreements the customer accepted (src/legal/agreementLinks.ts), so they keep a copy. */
 export function agreementLinks(words) {
-  const items = AGREEMENT_LINKS.map(([title, href]) => link(href, esc(title))).join('<br>');
+  const items = AGREEMENT_LINKS.map((d) => link(d.href, esc(d.title))).join('<br>');
   return `${subheading(esc(words.agreements.heading))}
 ${para(esc(words.agreements.intro))}
 <p style="margin:0 0 24px;font-size:15px;line-height:1.9;">${items}</p>`;

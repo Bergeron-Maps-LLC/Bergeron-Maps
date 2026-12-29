@@ -210,10 +210,8 @@ export const pt: Messages = {
   },
 
   // End User License Agreement and maintenance notice
-  eulaTitle: 'Antes de começar',
   eulaIntro: 'Leia o Contrato de Licença de Usuário Final. Selecione Concordo quando terminar.',
   eulaChanged: 'O Contrato de Licença de Usuário Final mudou. Leia-o e selecione Concordo quando terminar.',
-  eulaRead: 'Ler o contrato',
   eulaEnglishOnly: 'O contrato está em inglês.',
   eulaAgree: 'Concordo',
   signOut: 'Sair',

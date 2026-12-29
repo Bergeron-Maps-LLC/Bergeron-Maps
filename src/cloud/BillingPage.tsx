@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { AppHeader } from '../home/AppHeader';
 import { addedNote, billingRows, billingStatus } from '../model/billing';
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_TEL } from '../support';
+import { AGREEMENT_LINKS } from '../legal/agreementLinks';
 import { AddLocations } from './AddLocations';
 import { openBillingPortal, type BillingState } from './billing';
 
@@ -123,6 +124,19 @@ export function BillingPage({
             text="Questions about a payment? Call {phone} or email {email}."
             phone={<a href={`tel:${SUPPORT_TEL}`}>{SUPPORT_PHONE}</a>}
             email={<a href={`mailto:${SUPPORT_EMAIL}?subject=Billing%20question`}>{SUPPORT_EMAIL}</a>}
+          />
+        </p>
+        <p className="muted small billing-help" data-testid="billing-agreements">
+          <T
+            text="Your agreements: {msa}, {dpa} and {sla}."
+            {...Object.fromEntries(
+              AGREEMENT_LINKS.map((d) => [
+                d.key,
+                <a key={d.key} href={d.href} target="_blank" rel="noopener">
+                  {d.title}
+                </a>,
+              ]),
+            )}
           />
         </p>
       </main>
