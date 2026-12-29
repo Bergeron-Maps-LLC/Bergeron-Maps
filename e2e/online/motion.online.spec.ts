@@ -6,8 +6,9 @@ import { MockSupabase, USERS } from './mock-supabase';
 const giveAccess = async (page: import('@playwright/test').Page) => {
   await page.goto('/#/team');
   await expect(page.getByText('employee@example.com')).toBeVisible();
+  await page.getByTestId('open-give-access').click();
   await page.getByPlaceholder('name@company.com').fill('new.person@example.com');
-  await page.getByRole('button', { name: 'Give access' }).click();
+  await page.getByTestId('give-access').click();
   await expect(page.getByTestId('person-new.person@example.com')).toHaveCount(1);
 };
 

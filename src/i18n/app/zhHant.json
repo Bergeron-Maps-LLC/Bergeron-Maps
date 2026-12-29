@@ -354,7 +354,7 @@
   "Search sites and people": "搜尋場地和人員",
   "Invite message copied.": "邀請訊息已複製。",
   "Copy invite message": "複製邀請訊息",
-  "Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.": "把場地連結傳給經理。該連結只對您在下方新增的電子郵件有效。員工用代碼加入單一場地，只能檢視已發布的地圖。場地的某張上線地圖在「地圖」頁面設為公開後，該場地就會有一個公開連結（無需登入）。",
+  "Send managers their site link. Employees join with the site’s code.": "把場地連結傳給經理。員工用場地代碼加入。",
   "No site matches “{search}”.": "沒有與「{search}」相符的場地。",
   "Site renamed to {name}. Its link and join code stay the same.": "場地已重新命名為 {name}。其連結和加入碼保持不變。",
   "Link name": "連結名稱",

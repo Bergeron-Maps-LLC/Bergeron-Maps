@@ -354,7 +354,7 @@
   "Search sites and people": "Tìm cơ sở và người",
   "Invite message copied.": "Đã sao chép tin nhắn mời.",
   "Copy invite message": "Sao chép tin nhắn mời",
-  "Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.": "Gửi cho các quản lý liên kết cơ sở của họ. Liên kết chỉ dùng được với các email bạn đã thêm bên dưới. Nhân viên tham gia một cơ sở bằng mã của cơ sở và chỉ xem được bản đồ đã đăng. Cơ sở có liên kết công khai (không cần đăng nhập) khi một bản đồ đang hoạt động của cơ sở được đặt công khai trên trang Bản đồ.",
+  "Send managers their site link. Employees join with the site’s code.": "Gửi cho các quản lý liên kết cơ sở của họ. Nhân viên tham gia bằng mã của cơ sở.",
   "No site matches “{search}”.": "Không có cơ sở nào khớp với “{search}”.",
   "Site renamed to {name}. Its link and join code stay the same.": "Đã đổi tên cơ sở thành {name}. Liên kết và mã tham gia vẫn giữ nguyên.",
   "Link name": "Tên liên kết",

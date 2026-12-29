@@ -4,13 +4,13 @@ import { isAppPage } from '../model/appPages';
 import { AppHeader } from '../home/AppHeader';
 import { useRoute } from '../router';
 import { ConfirmDialog } from '../ui/Dialog';
-import { MoreMenu } from '../ui/MoreMenu';
+import { Icon } from '../ui/icons';
 import { Toast } from '../ui/Toast';
 import { PeopleTable } from './PeopleTable';
 import { SiteLimit } from './SiteLimit';
+import { SiteRow } from './SiteRow';
 import { useMotion } from '../ui/motion';
 import { friendly, supabase } from './client';
-import { publicSiteLink } from './PublicSitePage';
 import { RenameForm } from './rename';
 import { canManageCompany, type Membership, type Role } from './session';
 import type { LanguageCode } from '../i18n/languages';
@@ -23,8 +23,6 @@ import {
   type ManagerRequest,
   type Member,
   plannedAccess,
-  shortLink,
-  siteLink,
   inviteText,
   type Site,
   publicMapBySite,
@@ -32,8 +30,7 @@ import {
 } from './teamAccess';
 import {
   AddSiteForm,
-  GiveAccessForm,
-  LinkEditForm,
+  GiveAccessDialog,
   ManagerRequests,
   MoveMemberDialog,
   RemoveMemberDialog,
@@ -107,7 +104,9 @@ export function TeamPage({
   const listMotion = useMotion();
   const requestMotion = useMotion();
   const peopleCard = useMotion();
-  const accessForm = useMotion();
+  /** The Give access window and the Add site row open only when asked for, so the page stays calm. */
+  const [giving, setGiving] = useState(false);
+  const [addingSite, setAddingSite] = useState(false);
   const [find, setFind] = useState(() => query.get('q') ?? '');
   const [renamingCompany, setRenamingCompany] = useState(false);
   const [renamingSite, setRenamingSite] = useState<string | null>(null);
@@ -229,6 +228,7 @@ export function TeamPage({
     // A ready-to-send message for the person: where to go and how to sign in.
     setInvite({ note: msg, text: inviteText({ lang: emailLang, role, ids, sites, companyName, who }) });
     setEmail('');
+    setGiving(false);
     await load();
     // Email them too (worker/index.js, /api/access). If that isn't available, the copy button stays the way to tell them.
     if (!changed && (await sendAccessEmail(company, who, emailLang))) {
@@ -254,6 +254,7 @@ export function TeamPage({
         t('{who} also has access at sites you don’t manage. Ask an owner or regional manager to change it.', { who }),
       );
     const plan = plannedAccess(existing, role, scope);
+    setGiving(false);
     if (plan.same)
       return setNote(t('{who} already has that access: {describe}.', { who, describe: describe(existing, sites) }));
     if (plan.takesAway) return setReplacing({ member: existing, role, ids: plan.ids });
@@ -320,6 +321,7 @@ export function TeamPage({
     const r = await supabase!.from('facilities').insert({ company_id: company, name: newSite.trim() });
     if (r.error) return setError(friendly(r.error));
     setNewSite('');
+    setAddingSite(false);
     await load();
   };
 
@@ -400,130 +402,66 @@ export function TeamPage({
           <Toast note={note} onClose={() => setNote(null)} />
         )}
 
-        <div className="team-cols">
-          <div className="team-col">
-            <section className="panel-card">
-              <h3>{t('Sites')}</h3>
-              <p className="muted small">
-                {t(
-                  'Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.',
-                )}
-              </p>
-              <ul className="site-list" ref={listMotion}>
-                {f && shownSites.length === 0 && (
-                  <li className="muted small">{t('No site matches “{search}”.', { search: find.trim() })}</li>
-                )}
-                {shownSites.map((s) => (
-                  <li key={s.id} data-testid={`team-site-${s.name}`}>
-                    <span className="site-name">
-                      {renamingSite === s.id ? (
-                        <RenameForm
-                          kind="site"
-                          id={s.id}
-                          current={s.name}
-                          others={sites.filter((x) => x.id !== s.id).map((x) => x.name)}
-                          onCancel={() => setRenamingSite(null)}
-                          onDone={(name) => {
-                            setRenamingSite(null);
-                            setNote(t('Site renamed to {name}. Its link and join code stay the same.', { name }));
-                            void load();
-                          }}
-                        />
-                      ) : (
-                        <strong>{s.name}</strong>
-                      )}
-                      {s.address && <span className="muted small">{s.address}</span>}
-                      {editingLink?.id === s.id ? (
-                        <LinkEditForm
-                          value={editingLink.value}
-                          onChange={(value) => setEditingLink({ id: s.id, value })}
-                          onSave={() => void saveLink()}
-                          onCancel={() => setEditingLink(null)}
-                        />
-                      ) : (
-                        <span className="muted small site-url">{shortLink(siteLink(s.slug))}</span>
-                      )}
-                    </span>
-                    <span className="site-actions">
-                      {codes[s.id] && (
-                        <span className="code-chip" title={t('Employee join code')}>
-                          {codes[s.id]}
-                        </span>
-                      )}
-                      <button className="btn small" onClick={() => copy(siteLink(s.slug), t('Site link copied.'))}>
-                        {t('Copy link')}
-                      </button>
-                      <MoreMenu
-                        label={t('More for {name}', { name: s.name })}
-                        testId={`more-site-${s.name}`}
-                        items={[
-                          ...(publicSites.has(s.id)
-                            ? [
-                                {
-                                  label: t('Copy public link'),
-                                  onClick: () =>
-                                    copy(publicSiteLink(s.slug, publicSites.get(s.id)!), t('Public link copied.')),
-                                  title: t('Opens this site’s public maps without signing in.'),
-                                  testId: `public-link-${s.name}`,
-                                },
-                              ]
-                            : []),
-                          ...(full && renamingSite !== s.id
-                            ? [{ label: t('Rename'), onClick: () => setRenamingSite(s.id), testId: `rename-${s.name}` }]
-                            : []),
-                          ...(full && editingLink?.id !== s.id
-                            ? [
-                                {
-                                  label: t('Edit link'),
-                                  onClick: () => setEditingLink({ id: s.id, value: s.slug }),
-                                  testId: `edit-link-${s.name}`,
-                                },
-                              ]
-                            : []),
-                          ...(codes[s.id]
-                            ? [
-                                {
-                                  label: t('New join code'),
-                                  onClick: () => setRotating(s),
-                                  testId: `new-code-${s.name}`,
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {full && maxSites !== null && <SiteLimit count={sites.length} max={maxSites} canBuy={canBuyLocations} />}
-              {full && <PictureSpaceNote companyId={company} />}
-              {full && !atLimit && <AddSiteForm value={newSite} onChange={setNewSite} onAdd={() => void addSite()} />}
-            </section>
-
-            {full && requests.length > 0 && (
-              <ManagerRequests requests={requests} sites={sites} decide={decide} listRef={requestMotion} />
+        <section className="panel-card">
+          <div className="card-head">
+            <h3>{t('Sites')}</h3>
+            {full && !atLimit && !addingSite && (
+              <button className="btn small" onClick={() => setAddingSite(true)} data-testid="add-site">
+                <Icon name="plus" size={14} /> {t('Add site')}
+              </button>
             )}
           </div>
-          <div className="team-col">
-            <GiveAccessForm
-              email={email}
-              setEmail={setEmail}
-              emailLang={emailLang}
-              setEmailLang={setEmailLang}
-              access={access}
-              setAccess={setAccess}
-              siteId={siteId}
-              setSiteId={setSiteId}
-              sites={sites}
-              full={full}
-              onAdd={() => void add()}
-              formRef={accessForm}
+          <p className="muted small">{t('Send managers their site link. Employees join with the site’s code.')}</p>
+          <ul className="site-list" ref={listMotion}>
+            {f && shownSites.length === 0 && (
+              <li className="muted small">{t('No site matches “{search}”.', { search: find.trim() })}</li>
+            )}
+            {shownSites.map((s) => (
+              <SiteRow
+                key={s.id}
+                site={s}
+                otherNames={sites.filter((x) => x.id !== s.id).map((x) => x.name)}
+                code={codes[s.id]}
+                publicId={publicSites.get(s.id)}
+                full={full}
+                renaming={renamingSite === s.id}
+                setRenaming={(on) => setRenamingSite(on ? s.id : null)}
+                onRenamed={(name) => {
+                  setRenamingSite(null);
+                  setNote(t('Site renamed to {name}. Its link and join code stay the same.', { name }));
+                  void load();
+                }}
+                linkDraft={editingLink?.id === s.id ? editingLink.value : null}
+                setLinkDraft={(value) => setEditingLink(value === null ? null : { id: s.id, value })}
+                onSaveLink={() => void saveLink()}
+                onCopy={copy}
+                onNewCode={() => setRotating(s)}
+              />
+            ))}
+          </ul>
+          {full && !atLimit && addingSite && (
+            <AddSiteForm
+              value={newSite}
+              onChange={setNewSite}
+              onAdd={() => void addSite()}
+              onCancel={() => setAddingSite(false)}
             />
-          </div>
-        </div>
+          )}
+          {full && maxSites !== null && <SiteLimit count={sites.length} max={maxSites} canBuy={canBuyLocations} />}
+          {full && <PictureSpaceNote companyId={company} />}
+        </section>
+
+        {full && requests.length > 0 && (
+          <ManagerRequests requests={requests} sites={sites} decide={decide} listRef={requestMotion} />
+        )}
 
         <section className="panel-card" ref={peopleCard}>
-          <h3>{t('People')}</h3>
+          <div className="card-head">
+            <h3>{t('People')}</h3>
+            <button className="btn small primary" onClick={() => setGiving(true)} data-testid="open-give-access">
+              {t('Give access')}
+            </button>
+          </div>
           <PeopleTable
             people={members}
             sites={sites}
@@ -569,6 +507,26 @@ export function TeamPage({
           }
           onCancel={() => setRemoving(null)}
           onConfirm={() => void remove(removing)}
+        />
+      )}
+      {giving && (
+        <GiveAccessDialog
+          email={email}
+          setEmail={setEmail}
+          emailLang={emailLang}
+          setEmailLang={setEmailLang}
+          access={access}
+          setAccess={setAccess}
+          siteId={siteId}
+          setSiteId={setSiteId}
+          sites={sites}
+          full={full}
+          onAdd={() => void add()}
+          onClose={() => {
+            setGiving(false);
+            setError(null);
+          }}
+          error={error}
         />
       )}
       {moving && <MoveMemberDialog moving={moving} setMoving={setMoving} sites={sites} onMove={() => void move()} />}

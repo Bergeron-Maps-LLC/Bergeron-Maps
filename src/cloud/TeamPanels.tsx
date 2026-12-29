@@ -2,9 +2,8 @@ import { T } from '../i18n/T';
 import { appDate } from '../i18n/dates';
 import { useTr } from '../i18n/appText';
 import { LANGUAGES, type LanguageCode } from '../i18n/languages';
-import type { Dispatch, RefCallback, SetStateAction } from 'react';
+import { useId, type Dispatch, type RefCallback, type SetStateAction } from 'react';
 import { ConfirmDialog, Dialog } from '../ui/Dialog';
-import { Icon } from '../ui/icons';
 import { ACCESS_LABEL, describe, type Access, type ManagerRequest, type Member, type Site } from './teamAccess';
 import type { Role } from './session';
 
@@ -63,8 +62,11 @@ export function ManagerRequests({
   );
 }
 
-/** Email, kind of access and site for a new person. */
-export function GiveAccessForm({
+/**
+ * Email, kind of access and site for a new person, in a window opened from the People card's Give access
+ * button (kept out of the page so Sites & people stays calm). A problem shows in the window, where the eyes are.
+ */
+export function GiveAccessDialog({
   email,
   setEmail,
   emailLang,
@@ -76,7 +78,8 @@ export function GiveAccessForm({
   sites,
   full,
   onAdd,
-  formRef,
+  onClose,
+  error,
 }: {
   email: string;
   setEmail: (v: string) => void;
@@ -91,15 +94,36 @@ export function GiveAccessForm({
   /** Account leads and regional managers can also give regional access. */
   full: boolean;
   onAdd: () => void;
-  formRef: RefCallback<HTMLElement>;
+  onClose: () => void;
+  error: string | null;
 }) {
   const t = useTr();
+  const formId = useId();
   return (
-    <section className="panel-card">
-      <h3>{t('Give someone access')}</h3>
+    <Dialog
+      title={t('Give someone access')}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            {t('Cancel')}
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            className="btn primary"
+            disabled={!email.trim() || (access !== 'regional' && !siteId)}
+            data-testid="give-access"
+          >
+            {t('Give access')}
+          </button>
+        </>
+      }
+    >
       <form
+        id={formId}
         className="add-person"
-        ref={formRef}
+        data-testid="give-access-form"
         onSubmit={(e) => {
           e.preventDefault();
           onAdd();
@@ -149,11 +173,13 @@ export function GiveAccessForm({
             ))}
           </select>
         </label>
-        <button className="btn primary" disabled={!email.trim() || (access !== 'regional' && !siteId)}>
-          {t('Give access')}
-        </button>
+        {error && (
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+        )}
       </form>
-    </section>
+    </Dialog>
   );
 }
 
@@ -340,15 +366,17 @@ export function LinkEditForm({
   );
 }
 
-/** The Add site row under the site list. */
+/** The Add site row under the site list, shown once Add site is pressed. */
 export function AddSiteForm({
   value,
   onChange,
   onAdd,
+  onCancel,
 }: {
   value: string;
   onChange: (value: string) => void;
   onAdd: () => void;
+  onCancel: () => void;
 }) {
   const t = useTr();
   return (
@@ -359,9 +387,20 @@ export function AddSiteForm({
         onAdd();
       }}
     >
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={t('Site Name')} maxLength={120} />
-      <button className="btn" disabled={!value.trim()}>
-        <Icon name="plus" size={14} /> {t('Add site')}
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === 'Escape' && onCancel()}
+        placeholder={t('Site Name')}
+        aria-label={t('Site name')}
+        maxLength={120}
+        autoFocus
+      />
+      <button type="button" className="btn" onClick={onCancel}>
+        {t('Cancel')}
+      </button>
+      <button className="btn primary" disabled={!value.trim()}>
+        {t('Add site')}
       </button>
     </form>
   );

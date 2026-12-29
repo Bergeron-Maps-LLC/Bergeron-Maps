@@ -48,9 +48,11 @@ export const video: Video = {
       },
     },
     {
-      cue: 'The pointer goes to the Email box and the address starts typing.',
+      cue: 'The pointer clicks Give access on the People card, and the address starts typing.',
       say: 'For managers, use Give someone access. Type their work email.',
       do: async (s) => {
+        await s.click(s.page.getByTestId('open-give-access'), 900);
+        await s.pause(400);
         await s.type(s.page.getByPlaceholder('name@company.com'), 'night.manager@company.com', 70);
       },
     },
@@ -58,21 +60,21 @@ export const video: Video = {
       cue: 'The pointer moves to the Access drop-down.',
       say: 'Pick their access. A site manager can edit and publish maps at their own site. A regional manager can edit and publish maps at every site. An employee can only view.',
       do: async (s) => {
-        await s.moveTo(s.page.getByRole('combobox').first(), 900);
+        await s.moveTo(s.page.getByRole('dialog').getByRole('combobox').first(), 900);
         await s.pause(1500);
-        await s.page.getByRole('combobox').first().selectOption({ label: 'Site manager' });
+        await s.page.getByRole('dialog').getByRole('combobox').first().selectOption({ label: 'Site manager' });
       },
     },
     {
       cue: 'The pointer moves to the Site drop-down, then Give access.',
       say: 'Pick the site, and choose Give access.',
       do: async (s) => {
-        await s.moveTo(s.page.getByRole('combobox').nth(1), 800);
-        await s.page.getByRole('combobox').nth(1).selectOption({ label: 'Sample Garage' });
+        await s.moveTo(s.page.getByRole('dialog').getByRole('combobox').nth(1), 800);
+        await s.page.getByRole('dialog').getByRole('combobox').nth(1).selectOption({ label: 'Sample Garage' });
         await s.pause(700);
         // The site's Worker sends the access email; the stand-in answers as if it went out.
         await s.page.route('**/api/access', (r) => r.fulfill({ json: { success: true } }));
-        await s.click(s.page.getByRole('button', { name: 'Give access' }), 800);
+        await s.click(s.page.getByTestId('give-access'), 800);
       },
     },
     {
