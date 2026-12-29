@@ -215,11 +215,9 @@ export const fr: Messages = {
   },
 
   // End User License Agreement and maintenance notice
-  eulaTitle: 'Avant de commencer',
   eulaIntro: 'Veuillez lire le Contrat de licence d’utilisateur final. Sélectionnez J’accepte une fois terminé.',
   eulaChanged:
     'Le Contrat de licence d’utilisateur final a changé. Veuillez le lire et sélectionner J’accepte une fois terminé.',
-  eulaRead: 'Lire le contrat',
   eulaEnglishOnly: 'Le contrat est en anglais.',
   eulaAgree: 'J’accepte',
   signOut: 'Se déconnecter',

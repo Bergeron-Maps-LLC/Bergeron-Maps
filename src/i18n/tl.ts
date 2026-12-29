@@ -202,11 +202,9 @@ export const tl: Messages = {
   },
 
   // End User License Agreement and maintenance notice
-  eulaTitle: 'Bago ka magsimula',
   eulaIntro: 'Pakibasa ang End User License Agreement. Piliin ang Sumasang-ayon ako kapag tapos ka na.',
   eulaChanged:
     'Nagbago ang End User License Agreement. Pakibasa ito at piliin ang Sumasang-ayon ako kapag tapos ka na.',
-  eulaRead: 'Basahin ang kasunduan',
   eulaEnglishOnly: 'Nasa Ingles ang kasunduan.',
   eulaAgree: 'Sumasang-ayon ako',
   signOut: 'Mag-sign out',

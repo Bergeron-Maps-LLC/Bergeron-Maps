@@ -121,9 +121,30 @@ describe('POST /api/checkout', () => {
       { locations: 21 },
       { agreedToTerms: undefined },
       { agreedToTerms: 'yes' },
+      { agreedTo: [] },
+      { agreedTo: 'msa' },
+      { agreedTo: ['msa', 'dpa'] },
+      { agreedTo: ['msa', 'dpa', 'sla', 'aup'] },
     ])
       expect((await checkout(post({ ...buyer, ...bad }), env, send)).status).toBe(400);
     expect(send).not.toHaveBeenCalled();
+  });
+  it('records every document the buyer ticked on the Agreements step, with its version', async () => {
+    const send = stripeOk();
+    const agreedTo = ['sla', 'dpa', 'msa'];
+    expect((await checkout(post({ ...buyer, agreedTo }), env, send)).status).toBe(200);
+    const form = new URLSearchParams(String(checkoutCall(send)[1].body));
+    const line = 'msa msa-2026-12-28-draft, dpa msa-2026-12-28-draft, sla msa-2026-12-28-draft';
+    expect(form.get('metadata[agreements]')).toBe(line);
+    expect(form.get('subscription_data[metadata][agreements]')).toBe(line);
+    expect(form.get('metadata[terms_accepted]')).toBe('each document ticked on the purchase page');
+  });
+  it('keeps the one Customer Agreement tick for an in-person sale, which sends no document list', async () => {
+    const send = stripeOk();
+    expect((await checkout(post(buyer), env, send)).status).toBe(200);
+    const form = new URLSearchParams(String(checkoutCall(send)[1].body));
+    expect(form.get('metadata[agreements]')).toBeNull();
+    expect(form.get('metadata[terms_accepted]')).toBe('checkbox on the purchase page');
   });
   it('says the payment service failed when Stripe refuses', async () => {
     const send = vi.fn(async (url: string) =>

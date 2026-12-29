@@ -210,10 +210,8 @@ export const zhHant: Messages = {
   },
 
   // End User License Agreement and maintenance notice
-  eulaTitle: '開始之前',
   eulaIntro: '請閱讀《終端使用者授權協議》。讀完後選擇「我同意」。',
   eulaChanged: '《終端使用者授權協議》已更新。請閱讀後選擇「我同意」。',
-  eulaRead: '閱讀協議',
   eulaEnglishOnly: '協議為英文版。',
   eulaAgree: '我同意',
   signOut: '登出',

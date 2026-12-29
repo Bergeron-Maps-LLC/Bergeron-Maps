@@ -44,8 +44,9 @@
 <nav class="stepbar" aria-label="Steps"><div class="wrap"><ol>
   <li id="st1" class="on"><span class="dot">1</span><span class="name">Your plan</span></li>
   <li id="st2"><span class="dot">2</span><span class="name">Your details</span></li>
-  <li id="st3"><span class="dot">3</span><span class="name">Secure payment</span></li>
-  <li id="st4"><span class="dot">4</span><span class="name">You're in</span></li>
+  <li id="st3"><span class="dot">3</span><span class="name">Agreements</span></li>
+  <li id="st4"><span class="dot">4</span><span class="name">Secure payment</span></li>
+  <li id="st5"><span class="dot">5</span><span class="name">You're in</span></li>
 </ol></div></nav>
 
 <main id="main"><div class="wrap">
@@ -172,17 +173,63 @@
 <section id="s2" class="grid" hidden aria-labelledby="s2-title">
   <form class="card" id="f2" novalidate>
     <h2 id="s2-title">Your details</h2>
-    <p class="hint">We use these for your account and receipt. You'll enter payment details on Stripe's secure page next.</p>
+    <p class="hint">We use these for your account and receipt. Next you read and agree to our agreements, then pay on Stripe's secure page.</p>
     <div class="field"><label for="co">Company name</label><input type="text" id="co" required maxlength="200" autocomplete="organization" /></div>
     <div class="two">
       <div class="field"><label for="nm">Your name</label><input type="text" id="nm" required maxlength="200" autocomplete="name" /></div>
       <div class="field"><label for="em">Work email</label><input type="email" id="em" required maxlength="200" autocomplete="email" placeholder="name@company.com" /></div>
     </div>
-    <label class="agree"><input type="checkbox" id="agree" /><span>I agree, for my company, to the <a href="/customer-agreement/" target="_blank" rel="noopener">Customer Agreement (MSA)</a>, including its <a href="/customer-agreement/#exhibit-c" target="_blank" rel="noopener">data processing schedule (DPA)</a> and <a href="/customer-agreement/#exhibit-b" target="_blank" rel="noopener">service level schedule (SLA)</a>, the fixed <span class="o-term">12</span>-month term that renews automatically unless either side gives 30 days' notice, and that the setup fee is non-refundable.</span></label>
-    <p class="hint">Our <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> explains how we use your details, and the <a href="/terms/" target="_blank" rel="noopener">Terms of Use</a> cover using this website.</p>
     <p class="form-error" id="f2-err" role="alert" hidden></p>
     <div class="actions">
       <button class="btn btn-line" type="button" id="back1">Back</button>
+      <button class="btn btn-sign" type="submit" id="go3">Continue</button>
+    </div>
+  </form>
+  <aside class="order" aria-label="Your order">
+    <h2>Your order</h2>
+    <div class="line"><span class="o-n">Setup, 1 location</span><span class="o-setup">$2,500</span></div>
+    <div class="total"><span>Due today</span><span class="big o-today">$2,500</span></div>
+    <div class="monthly"><span>Then, from <span class="o-date"></span>, on a <span class="o-term">12</span>-month term</span><b class="o-month">$500 a month</b></div>
+    <p class="secure">The setup fee is a one-time onboarding and setup fee and is non-refundable.</p>
+    <p class="renew">The <span class="o-term">12</span>-month term renews automatically for another <span class="o-term">12</span> months unless either side gives notice at least 30 days before it ends. Fees are paid monthly for the whole term.</p>
+  </aside>
+</section>
+
+<!-- STEP 3: the agreements. Each one is ticked on its own before payment (the attorney's rule: an
+     affirmative tick, with price, term and renewal shown). The keys match AGREEMENTS in worker/orders.js. -->
+<section id="s3" class="grid" hidden aria-labelledby="s3-title">
+  <form class="card" id="f3" novalidate>
+    <h2 id="s3-title" tabindex="-1">Agreements</h2>
+    <p class="hint">Read each document to the end, then tick it to agree, for your company. You can also open each one in a new tab to print or save it.</p>
+    <ul class="agreements" id="agreements">
+      <li data-key="msa">
+        <div class="doc-head"><span class="doc-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="doc-name"><b>Customer Agreement (MSA)</b><span>Your subscription contract, including the <span class="o-term">12</span>-month term that renews automatically unless either side gives 30 days' notice, and the non-refundable setup fee.</span></div><button type="button" class="btn btn-line doc-open" aria-expanded="false" aria-controls="doc-msa">Read</button></div>
+        <div class="doc-body" id="doc-msa" hidden>
+          <div class="doc-text" tabindex="0" role="region" aria-label="Customer Agreement (MSA)"></div>
+          <label class="doc-agree"><input type="checkbox" name="agreement" value="msa" disabled /><span>I have read and agree to the Customer Agreement (MSA)</span></label>
+          <p class="doc-note"><span class="doc-left">Scroll to the end of the document to tick this.</span> <a href="/customer-agreement/" target="_blank" rel="noopener">Open in a new tab</a></p>
+        </div>
+      </li>
+      <li data-key="dpa">
+        <div class="doc-head"><span class="doc-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="doc-name"><b>Data processing schedule (DPA)</b><span>How we handle personal data for your company. Exhibit C of the Customer Agreement.</span></div><button type="button" class="btn btn-line doc-open" aria-expanded="false" aria-controls="doc-dpa">Read</button></div>
+        <div class="doc-body" id="doc-dpa" hidden>
+          <div class="doc-text" tabindex="0" role="region" aria-label="Data processing schedule (DPA)"></div>
+          <label class="doc-agree"><input type="checkbox" name="agreement" value="dpa" disabled /><span>I have read and agree to the Data processing schedule (DPA)</span></label>
+          <p class="doc-note"><span class="doc-left">Scroll to the end of the document to tick this.</span> <a href="/customer-agreement/#exhibit-c" target="_blank" rel="noopener">Open in a new tab</a></p>
+        </div>
+      </li>
+      <li data-key="sla">
+        <div class="doc-head"><span class="doc-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="doc-name"><b>Support and service level schedule (SLA)</b><span>How to reach support, the 99.5% monthly uptime target and service credits. Exhibit B of the Customer Agreement.</span></div><button type="button" class="btn btn-line doc-open" aria-expanded="false" aria-controls="doc-sla">Read</button></div>
+        <div class="doc-body" id="doc-sla" hidden>
+          <div class="doc-text" tabindex="0" role="region" aria-label="Support and service level schedule (SLA)"></div>
+          <label class="doc-agree"><input type="checkbox" name="agreement" value="sla" disabled /><span>I have read and agree to the Support and service level schedule (SLA)</span></label>
+          <p class="doc-note"><span class="doc-left">Scroll to the end of the document to tick this.</span> <a href="/customer-agreement/#exhibit-b" target="_blank" rel="noopener">Open in a new tab</a></p>
+        </div>
+      </li>
+    </ul>
+    <p class="form-error" id="f3-err" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn btn-line" type="button" id="back2">Back</button>
       <button class="btn btn-sign" type="submit" id="pay">Continue to secure payment</button>
     </div>
   </form>
@@ -196,10 +243,10 @@
   </aside>
 </section>
 
-<!-- STEP 4: back from Stripe. The order webhook (worker/accounts.js) opens the account within seconds. -->
-<section id="s4" class="grid" hidden aria-labelledby="s4-title">
+<!-- STEP 5: back from Stripe. The order webhook (worker/accounts.js) opens the account within seconds. -->
+<section id="s5" class="grid" hidden aria-labelledby="s5-title">
   <div class="card">
-    <div class="success"><span class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><h2 id="s4-title" tabindex="-1">You're in. Build your map now.</h2><p class="hint">Thank you. Your account is open, and Stripe is emailing your receipt.</p></div></div>
+    <div class="success"><span class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><h2 id="s5-title" tabindex="-1">You're in. Build your map now.</h2><p class="hint">Thank you. Your account is open, and Stripe is emailing your receipt.</p></div></div>
     <p>Sign in with <strong id="s4-email">the email you used</strong> and start your first map. We'll email you a sign-in link, so there's no password to create.</p>
     <div class="actions"><a class="btn btn-sign" id="s4-go" href="/app/">Build your map now</a><a class="btn btn-line" href="/">Back to bergeronmaps.com</a></div>
   </div>
