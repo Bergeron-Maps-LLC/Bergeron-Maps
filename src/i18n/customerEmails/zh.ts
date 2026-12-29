@@ -11,6 +11,10 @@ export const zh: CustomerWords = {
   days: (n) => `${n} 天`,
   locations: (n) => `${n} 个地点`,
   perMonth: (amount) => `每月 ${amount}`,
+  agreements: {
+    heading: '您的协议',
+    intro: '供您存档：以下是您代表公司接受的协议，可随时打开查看。文件为英文。',
+  },
 
   order: {
     heading: '您的订单',

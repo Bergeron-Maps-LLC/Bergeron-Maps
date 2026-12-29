@@ -48,6 +48,12 @@ export interface CustomerWords {
   locations: (n: number) => string;
   /** "$500.00 a month". */
   perMonth: (amount: string) => string;
+  /** The links to the agreements in the welcome and new-location emails (agreementLinks in worker/emailParts.js). */
+  agreements: {
+    heading: string;
+    /** The documents are in English, so other languages say so. */
+    intro: string;
+  };
 
   order: {
     heading: string;

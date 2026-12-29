@@ -11,6 +11,11 @@ export const vi: CustomerWords = {
   days: (n) => `${n} ngày`,
   locations: (n) => `${n} cơ sở`,
   perMonth: (amount) => `${amount} mỗi tháng`,
+  agreements: {
+    heading: 'Các thỏa thuận của bạn',
+    intro:
+      'Để bạn lưu lại, đây là các thỏa thuận bạn đã chấp nhận cho công ty của mình. Bạn có thể mở bất cứ lúc nào. Các tài liệu bằng tiếng Anh.',
+  },
 
   order: {
     heading: 'Đơn hàng của bạn',
