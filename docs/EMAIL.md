@@ -156,7 +156,8 @@ Anyone can type any address on the sign-in screen, and each press sends a real e
 allowance (100 a day, 3,000 a month on the free plan). Supabase lets one computer ask 30 times every 5 minutes,
 so without a check a script could use up the day's emails in under 20 minutes and nobody would get a sign-in
 link until the next day. The sign-in screen therefore runs Cloudflare Turnstile (`src/cloud/botCheck.ts`):
-most people never see it, and Turnstile shows a small tick box only when it is unsure. Supabase checks the
+most people never see it, and Turnstile shows a small tick box (above the send button, at the field's width)
+only when it is unsure. The send button stays unavailable until the check passes. Supabase checks the
 token before sending any sign-in email. The check is off until both halves below are done, **in this order**
 (the other order stops every sign-in until the first half is live):
 

@@ -26,6 +26,10 @@ export interface Branding {
   iconPath: string | null;
   brandColor: string | null;
   barColor: string | null;
+  /** The company's own map address (maps.companyname.com), set by our team; null when none. */
+  domain: string | null;
+  /** True once the address reaches our app (worker/domains.js checks it). */
+  domainLive: boolean;
 }
 
 /** Lines, washes and the saved tick on the top bar, in its text color (light bar: dark ones). */
@@ -157,3 +161,10 @@ export function shownBrand(
     iconUrl: fileUrl(b.iconPath),
   };
 }
+
+/**
+ * Our own addresses (and test copies). Any other host serving the app is a white-label company's own
+ * map address, maps.companyname.com (worker/shared.js isCustomerHost says the same for the Worker).
+ */
+export const isOurHost = (host: string) =>
+  /^((www\.)?bergeronmaps\.com|localhost|127\.0\.0\.1)$|\.workers\.dev$/i.test(host);

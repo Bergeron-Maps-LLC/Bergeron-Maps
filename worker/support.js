@@ -5,7 +5,7 @@
 // Everything in the email is read from the database with the caller's own sign-in, so the database's
 // rules decide what they may see, and only the newest message, written by the caller in the last ten
 // minutes, can be emailed: an old or someone else's message can never be sent again from here.
-import { ORIGIN, EMAIL, reply, esc, shell, button, takePersonSend } from './shared.js';
+import { fromApp, EMAIL, reply, esc, shell, button, takePersonSend } from './shared.js';
 import { customerLanguage, letter, heading, para, small } from './emailParts.js';
 import { overVisitorLimit } from './limits.js';
 import { APP_URL } from './accounts.js';
@@ -24,8 +24,7 @@ const line = (v, max) => text(v, max).replace(/\s+/g, ' ');
 
 export async function support(request, env, send = fetch, now = Date.now()) {
   if (request.method !== 'POST') return reply(405, { success: false, error: 'POST only' });
-  const origin = request.headers.get('origin') || '';
-  if (!ORIGIN.test(origin)) return reply(403, { success: false, error: 'Not allowed' });
+  if (!fromApp(request)) return reply(403, { success: false, error: 'Not allowed' });
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return reply(401, { success: false, error: 'Sign in first' });
   if (await overVisitorLimit(env, request, 'support'))

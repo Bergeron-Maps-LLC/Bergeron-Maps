@@ -76,3 +76,41 @@ records from `docs/DOMAIN.md`.
 15. github.com/Bergeron-Maps-LLC/Bergeron-Maps → **Settings → Pages** → unpublish. Done 2026-12-02, and
     `.github/workflows/pages.yml` was removed. Old `keganberg.github.io/Bergeron-Maps/` links stop redirecting at that
     point; bergeronmaps.com links are unaffected.
+
+## Company map addresses (white-label)
+
+A white-label company's maps can open on its own address, such as `maps.companyname.com`
+(K-14). Cloudflare for SaaS serves our Worker on that address; the Worker only ever shows the app
+there and sends any other page to `/app/` (`worker/index.js`).
+
+### One-time setup (Kegan, Cloudflare dashboard, zone bergeronmaps.com)
+
+1. **Billing:** Cloudflare for SaaS needs a card on file. The first 100 company addresses are free,
+   then $0.10 each a month (Cloudflare's SSL for SaaS pricing).
+2. **DNS:** add a record `AAAA customers` with the value `100::`, Proxied. This is the address every
+   company's record points at; it never needs a real server because the Worker answers it.
+3. **SSL/TLS, Custom Hostnames:** set the fallback origin to `customers.bergeronmaps.com` and wait
+   until it shows Active.
+4. **Deploy:** the next deploy adds the Worker route `*/*` on the zone (wrangler.jsonc). Only proxied
+   (orange cloud) records reach it; DNS-only records such as mail aren't affected.
+
+### For each company (our team)
+
+1. All accounts, pick the company, white-label on, **Set address**: type `maps.companyname.com`.
+   Their Branding page now says "Check back soon" and shows the record below.
+2. **Cloudflare, SSL/TLS, Custom Hostnames, Add custom hostname:** `maps.companyname.com`,
+   certificate validation by HTTP (the default). Cloudflare issues the certificate once the record
+   below is in place.
+3. **Their DNS** (whoever has access: their IT team, or us with their login): add
+   `CNAME maps` pointing to `customers.bergeronmaps.com`. If their DNS is on Cloudflare too, the
+   record must be DNS only (grey cloud).
+4. **Supabase, Authentication, URL Configuration, Redirect URLs:** add
+   `https://maps.companyname.com/app/**` so sign-in links can return there.
+5. The Worker checks the record about once a minute while the Branding page is open, and every
+   address still waiting each day, using Google's public DNS (`worker/domains.js`). When it finds the
+   record it marks the address live: app links, QR codes and access emails then use it. If their DNS
+   hides the record (some providers flatten it) and `https://maps.companyname.com/api/domain-ping`
+   already answers, use **Mark live** on All accounts.
+
+Removing an address: clear it on All accounts, delete the custom hostname in Cloudflare and the
+redirect URL in Supabase. QR signs printed with it stop working, so print new ones first.

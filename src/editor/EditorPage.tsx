@@ -1,4 +1,5 @@
 import { msg, useTr, tr } from '../i18n/appText';
+import { linkBase } from '../cloud/linkBase';
 import { appDate } from '../i18n/dates';
 import { useCallback, useEffect, useState } from 'react';
 import type { MapRepository, PublishInfo } from '../storage/repository';
@@ -163,7 +164,7 @@ export function EditorPage({ mapId, repo, sections }: { mapId: string; repo: Map
         });
         return;
       }
-      const link = `${window.location.origin}${window.location.pathname}#/view/${mapId}`;
+      const link = `${linkBase()}#/view/${mapId}`;
       s.notify({
         tone: 'success',
         message: tr('Published. Employees now see this version.'),

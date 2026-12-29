@@ -62,8 +62,8 @@ export function SignInPage({ siteLink }: { siteLink: boolean }) {
   const [link, setLink] = useState(pendingEmailLink);
   const [code, setCode] = useState('');
   const handoff = useHandoffState();
-  // The bot check sits under the sign-in card, so it stays put while the card changes.
-  const botCheck = useBotCheck(!link && handoff !== 'done');
+  // The bot check sits in the email card, between the address and the send button, at the field's width.
+  const botCheck = useBotCheck(!link && handoff !== 'done' && !sent);
 
   const send = async () => {
     if (!supabase || busy) return;
@@ -313,7 +313,8 @@ export function SignInPage({ siteLink }: { siteLink: boolean }) {
                   </span>
                 )}
               </label>
-              <button className="btn primary" disabled={busy} data-testid="signin-send">
+              <div ref={botCheck.box} className={botCheck.asking ? 'signin-bot-check asking' : 'signin-bot-check'} />
+              <button className="btn primary" disabled={busy || !botCheck.ready} data-testid="signin-send">
                 {busy ? t.sending : t.emailMeLink}
               </button>
             </form>
@@ -332,7 +333,6 @@ export function SignInPage({ siteLink }: { siteLink: boolean }) {
             )}
           </div>
         )}
-        <div ref={botCheck.box} className="signin-bot-check" />
         <div className="lang-row">
           <LanguagePicker />
         </div>

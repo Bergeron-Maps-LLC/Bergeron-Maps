@@ -23,6 +23,8 @@ import {
   SUPPORT_EMAIL,
   ORIGIN,
   API_HOST,
+  isCustomerHost,
+  fromApp,
   EMAIL,
   reply,
   esc,
@@ -43,6 +45,7 @@ import { customerLanguage, letter, heading, para, small, greeting } from './emai
 import { sendInvoice } from './invoices.js';
 import { maintenance, sendMaintenanceEmails } from './maintenance.js';
 import { authEmail } from './authEmail.js';
+import { checkDomains, domainCheck, domainPing } from './domains.js';
 import { brandEmail, emailBrand } from './emailBrand.js';
 
 const FIELDS = ['Name', 'Company', 'Work email', 'Industry', 'Number of sites', 'Anything else', 'Page'];
@@ -50,8 +53,14 @@ const FIELDS = ['Name', 'Company', 'Work email', 'Industry', 'Number of sites', 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/') && !API_HOST.test(url.hostname))
+    const customerHost = isCustomerHost(url.hostname);
+    if (url.pathname.startsWith('/api/') && !API_HOST.test(url.hostname) && !customerHost)
       return reply(403, { success: false, error: 'Not on preview addresses' });
+    // A company's own map address shows only the app: our marketing pages send visitors into it
+    // (docs/HOSTING.md, "Company map addresses").
+    if (customerHost && !url.pathname.startsWith('/api/')) return Response.redirect(`${url.origin}/app/`, 302);
+    if (url.pathname === '/api/domain-ping') return domainPing(request);
+    if (url.pathname === '/api/domain-check') return domainCheck(request, env);
     if (url.pathname === '/api/quote') return quote(request, env);
     if (url.pathname === '/api/contact') return contact(request, env);
     if (url.pathname === '/api/access') return access(request, env);
@@ -74,6 +83,7 @@ export default {
     ctx.waitUntil(sendGraceReminders(env));
     ctx.waitUntil(sendMaintenanceEmails(env));
     ctx.waitUntil(sendTermNotices(env));
+    ctx.waitUntil(checkDomains(env));
   },
 };
 
@@ -144,8 +154,7 @@ export async function contact(request, env, send = fetch) {
  */
 export async function access(request, env, send = fetch) {
   if (request.method !== 'POST') return reply(405, { success: false, error: 'POST only' });
-  const origin = request.headers.get('origin') || '';
-  if (!ORIGIN.test(origin)) return reply(403, { success: false, error: 'Not allowed' });
+  if (!fromApp(request)) return reply(403, { success: false, error: 'Not allowed' });
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return reply(401, { success: false, error: 'Sign in first' });
   if (await overVisitorLimit(env, request, 'access'))
@@ -195,7 +204,7 @@ export async function access(request, env, send = fetch) {
     db(`companies?id=eq.${company}&select=name`),
     db(`facilities?company_id=eq.${company}&select=id,name,slug&order=name`),
     // A white-label company's access emails carry its brand (emailBrand.js); everyone in it may read the row.
-    db(`company_branding?company_id=eq.${company}&enabled=is.true&select=display_name,logo_path,brand_color,bar_color`),
+    db(`company_branding?company_id=eq.${company}&enabled=is.true&select=display_name,logo_path,brand_color,bar_color,domain,domain_live`),
   ]);
   const companyName = (co.ok && (await co.json())[0]?.name) || 'your company';
   const sites = fac.ok ? await fac.json() : [];
@@ -211,8 +220,10 @@ export async function access(request, env, send = fetch) {
   const role = person.role;
   const kind = role === 'employee' ? 'view' : role === 'owner' || !ids ? 'manageAll' : 'manage';
   const subject = words.access.subject(one ? one.name : companyName);
-  const { html, text } = accessEmail({ words, kind, where: esc(where), link: esc(link), email: esc(email), lang: lang || 'en', subject });
   const branded = brandRow.ok ? ((await brandRow.json().catch(() => [])) || [])[0] : null;
+  // Once a white-label company's own map address is live, the email opens the app there (domains.js).
+  const shownLink = branded?.domain_live && branded.domain ? link.replace(/^https?:\/\/[^/]+/, `https://${branded.domain}`) : link;
+  const { html, text } = accessEmail({ words, kind, where: esc(where), link: esc(shownLink), email: esc(email), lang: lang || 'en', subject });
   const brand = branded ? emailBrand({ ...branded, company_name: companyName }, env.SUPABASE_URL) : null;
   const res = await send('https://api.resend.com/emails', {
     method: 'POST',

@@ -580,6 +580,8 @@ export class MockSupabase {
         icon_path: null,
         brand_color: null,
         bar_color: null,
+        domain: null,
+        domain_live: false,
         ...row,
       };
       return rows(row && may ? [full] : []);
@@ -868,6 +870,29 @@ export class MockSupabase {
       if (!u.admin) return json({ code: '42501', message: 'Only Bergeron Maps can turn white-label on or off.' }, 403);
       const company = String(args.p_company);
       this.branding.set(company, { ...this.branding.get(company), enabled: (args.p_on as unknown) === true });
+      return json(null);
+    }
+    // ---- map addresses (migration 20261229020000)
+    if (rpc === 'admin_set_company_domain') {
+      if (!u.admin) return json({ code: '42501', message: "Only Bergeron Maps can set a company's map address." }, 403);
+      const company = String(args.p_company);
+      const row = this.branding.get(company);
+      if (!row?.enabled) return json({ code: '42501', message: 'Turn white-label on for this company first.' }, 403);
+      const domain =
+        String(args.p_domain ?? '')
+          .trim()
+          .toLowerCase() || null;
+      if (domain && !/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(domain))
+        return json({ code: '22023', message: "That isn't a web address like maps.companyname.com." }, 400);
+      const same = row.domain === domain;
+      this.branding.set(company, { ...row, domain, domain_live: same ? row.domain_live === true : false });
+      return json(null);
+    }
+    if (rpc === 'admin_set_domain_live') {
+      if (!u.admin) return json({ code: '42501', message: 'Only Bergeron Maps can do that.' }, 403);
+      const company = String(args.p_company);
+      const row = this.branding.get(company);
+      if (row) this.branding.set(company, { ...row, domain_live: (args.p_live as unknown) === true && !!row.domain });
       return json(null);
     }
     if (rpc === 'set_company_branding') {

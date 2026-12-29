@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isOurHost,
   brandFileProblem,
   brandVars,
   contrast,
@@ -108,7 +109,16 @@ describe('logo files', () => {
 
 describe('shown brand', () => {
   const url = (p: string | null) => (p ? `https://files/${p}` : null);
-  const on = { enabled: true, displayName: null, logoPath: null, iconPath: null, brandColor: null, barColor: null };
+  const on = {
+    enabled: true,
+    displayName: null,
+    logoPath: null,
+    iconPath: null,
+    brandColor: null,
+    barColor: null,
+    domain: null,
+    domainLive: false,
+  };
 
   it('is null without white-label, so Bergeron Maps shows', () => {
     expect(shownBrand({ ...on, enabled: false, displayName: 'Company' }, 'Company', url)).toBeNull();
@@ -121,5 +131,13 @@ describe('shown brand', () => {
       iconUrl: null,
     });
     expect(shownBrand(on, 'Company', url)?.name).toBe('Company');
+  });
+});
+
+describe('isOurHost', () => {
+  it('knows our addresses from a company’s own map address', () => {
+    for (const h of ['bergeronmaps.com', 'www.bergeronmaps.com', 'localhost', 'pr-3-bergeron-maps.x.workers.dev'])
+      expect(isOurHost(h)).toBe(true);
+    for (const h of ['maps.companyname.com', 'bergeronmaps.com.evil.example']) expect(isOurHost(h)).toBe(false);
   });
 });

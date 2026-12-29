@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { linkBase } from './linkBase';
 import { AppHeader } from '../home/AppHeader';
 import { ViewerPage } from '../viewer/ViewerPage';
 import { supabase } from './client';
@@ -12,8 +13,7 @@ import { BrandScope } from './BrandScope';
  * random UUID, so the link can't be guessed from the site's name (pen test, 2026-12-17: the site
  * link alone used to open every public map of the site).
  */
-export const publicSiteLink = (slug: string, mapId: string) =>
-  `${window.location.origin}${window.location.pathname}#/view/${slug}/${mapId}`;
+export const publicSiteLink = (slug: string, mapId: string) => `${linkBase()}#/view/${slug}/${mapId}`;
 
 /** Site links are lowercase letters, digits and dashes; map ids online are UUIDs, and browser-only ids contain "_". */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

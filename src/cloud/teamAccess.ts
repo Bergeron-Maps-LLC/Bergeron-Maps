@@ -1,4 +1,5 @@
 import { msg, tn, tr } from '../i18n/appText';
+import { linkBase } from './linkBase';
 import { supabase } from './client';
 import type { Role } from './session';
 import type { LanguageCode } from '../i18n/languages';
@@ -53,7 +54,7 @@ export async function sendAccessEmail(company: string, email: string, lang: Lang
 }
 
 /** Built from the current address, so links follow the app to any domain it's served from. */
-export const siteLink = (slug: string) => `${window.location.origin}${window.location.pathname}#/${slug}`;
+export const siteLink = (slug: string) => `${linkBase()}#/${slug}`;
 /** A link as people read it on screen: no "https://", which only makes it longer (bergeronmaps.com/app/#/harbor-hotel). */
 export const shortLink = (url: string) => url.replace(/^https?:\/\//, '');
 export const cleanSlug = (v: string) =>
@@ -118,7 +119,7 @@ export function inviteText(o: {
 }): string {
   const site = o.ids?.length === 1 ? o.sites.find((x) => x.id === o.ids![0]) : undefined;
   const kind = o.role === 'employee' ? 'view' : o.ids === null ? 'manageAll' : 'manage';
-  const href = langLink(site ? siteLink(site.slug) : window.location.origin + window.location.pathname, o.lang);
+  const href = langLink(site ? siteLink(site.slug) : linkBase(), o.lang);
   return accessText(EMAILS[o.lang], kind, site?.name ?? o.companyName, href, o.who);
 }
 

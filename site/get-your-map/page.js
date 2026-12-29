@@ -109,7 +109,7 @@
     var saved = load();
     apply(saved);
     apply({ n: q.get('n'), term: q.get('term'), kind: q.get('site') });
-    if (saved) { $('co').value = saved.company || ''; $('nm').value = saved.name || ''; $('em').value = saved.email || ''; $('ref').value = saved.ref || ''; }
+    if (saved) { $('co').value = saved.company || ''; $('nm').value = saved.name || ''; $('em').value = saved.email || ''; }
     render();
 
     $('plus').onclick = function () { if (state.n < MAX) { state.n++; render(); } };
@@ -188,13 +188,13 @@
     var details = null;
     $('f2').addEventListener('submit', function (e) {
       e.preventDefault();
-      var err = $('f2-err'), company = $('co').value.trim(), name = $('nm').value.trim(), email = $('em').value.trim(), ref = $('ref').value.trim();
+      var err = $('f2-err'), company = $('co').value.trim(), name = $('nm').value.trim(), email = $('em').value.trim();
       ['co', 'nm', 'em'].forEach(function (id) { $(id).removeAttribute('aria-invalid'); });
       if (!company) { $('co').setAttribute('aria-invalid', 'true'); $('co').focus(); return fail(err, 'Add your company name.'); }
       if (!name) { $('nm').setAttribute('aria-invalid', 'true'); $('nm').focus(); return fail(err, 'Add your name.'); }
       if (!EMAIL.test(email)) { $('em').setAttribute('aria-invalid', 'true'); $('em').focus(); return fail(err, 'Enter a work email, like name@company.com.'); }
       err.hidden = true;
-      details = { company: company, name: name, email: email, ref: ref };
+      details = { company: company, name: name, email: email };
       save(details);
       show(3);
       $('s3-title').focus();
@@ -283,7 +283,6 @@
         returnPath: '/get-your-map/', agreedToTerms: true, lang: siteLanguage,
         agreedTo: boxes.map(function (b) { return b.value; }),
       };
-      if (details.ref) body.referralCode = details.ref;
       body.businessType = state.kind;
       try { body.source = JSON.parse(sessionStorage.getItem('bm-source') || 'null') || undefined; } catch { /* none */ }
       fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })

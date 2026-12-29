@@ -16,6 +16,19 @@ export const ORIGIN = /^https:\/\/(www\.)?bergeronmaps\.com$|^http:\/\/(localhos
 // (pr-<n>-bergeron-maps...workers.dev) runs code nobody has merged yet with the live secrets, so it
 // serves the pages but not the routes that send email, take payments or use the service key.
 export const API_HOST = /^((www\.)?bergeronmaps\.com|localhost|127\.0\.0\.1)$/;
+/**
+ * Any other host that reaches the Worker is a white-label company's own map address
+ * (maps.companyname.com, through Cloudflare for SaaS, docs/HOSTING.md), except the workers.dev
+ * test and preview copies, which stay shut as above.
+ */
+export const isCustomerHost = (host) => !API_HOST.test(host) && !/\.workers\.dev$/i.test(host);
+/** A call from the app: our own pages, or a company's map address calling its own API. */
+export function fromApp(request) {
+  const origin = request.headers.get('origin') || '';
+  if (ORIGIN.test(origin)) return true;
+  const url = new URL(request.url);
+  return isCustomerHost(url.hostname) && origin === url.origin;
+}
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const reply = (status, body) =>

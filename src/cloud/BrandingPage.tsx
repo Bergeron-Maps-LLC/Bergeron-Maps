@@ -7,6 +7,7 @@ import { BrandingPreview } from './BrandingPreview';
 import { brandFileUrl } from './brandingStore';
 import type { MapRepository } from '../storage/repository';
 import { useBrandPreviewMap } from './useBrandPreviewMap';
+import { MapAddress } from './MapAddress';
 
 /**
  * Branding, for the account lead of a company that bought the white-label add-on: what is set
@@ -91,6 +92,7 @@ export function BrandingPage({
                 own={own}
               />
             </section>
+            <MapAddress companyId={companyId} branding={branding} onLive={onSaved} />
           </div>
         )}
       </main>

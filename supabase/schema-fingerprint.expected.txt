@@ -1,5 +1,5 @@
 scheduled jobs: pg_cron is off
-345 objects, fingerprint dcd1b6d6d44c
+351 objects, fingerprint 7cd00beb2552
 constraint audit_log.audit_log_company_id_fkey 328812a1 
 constraint audit_log.audit_log_pkey 4c6419b3 
 constraint companies.companies_business_type_check bb0e8062 
@@ -15,6 +15,8 @@ constraint company_branding.company_branding_bar_color_check fd7dbf59
 constraint company_branding.company_branding_brand_color_check 5a546cf7 
 constraint company_branding.company_branding_company_id_fkey 328812a1 
 constraint company_branding.company_branding_display_name_check 58799a1c 
+constraint company_branding.company_branding_domain_check 82f2e5d9 
+constraint company_branding.company_branding_domain_key b63a0dab 
 constraint company_branding.company_branding_pkey 8c7bb112 
 constraint company_branding.company_branding_updated_by_fkey e0e8dee5 
 constraint eula_acceptances.eula_acceptances_company_id_fkey c393f886 
@@ -133,6 +135,8 @@ function admin_picture_space() e8fa3532 authenticated
 function admin_restore_company(p_backup jsonb) 63d24888 authenticated
 function admin_restore_missing(p_backup jsonb) de43e7d6 authenticated
 function admin_restore_versions(p_map uuid, p_versions jsonb) 604d6c93 authenticated
+function admin_set_company_domain(p_company uuid, p_domain text) 141dd58f authenticated
+function admin_set_domain_live(p_company uuid, p_live boolean) 79bea90f authenticated
 function admin_set_white_label(p_company uuid, p_on boolean) 95b0cce4 authenticated
 function admin_stripe_customer(p_company uuid) 57297145 authenticated
 function admin_swap_inline_image(p_company uuid, p_hash text, p_url text) ba8c25d4 authenticated
@@ -166,6 +170,7 @@ function facilities_protect_columns() 62f37e49 -,anon,authenticated
 function facilities_protect_maps() 5e482776 -,authenticated
 function floor_count(m maps) 8dcd2ed4 authenticated
 function floor_count(p published_maps) 3da37e6a authenticated
+function get_domain_brand(p_host text) c1cc4366 anon,authenticated
 function get_join_code(p_facility uuid) 121ce9bd authenticated
 function get_public_branding(p_slug text, p_map uuid) 930177bd anon,authenticated
 function get_public_map(p_map uuid) 8c00e004 anon,authenticated
@@ -232,6 +237,7 @@ index audit_log_company_id_created_at_idx 1efb4b6d
 index audit_log_pkey 699c2e83 
 index companies_pkey 5432bdbc 
 index companies_stripe_customer_id_key 243e4781 
+index company_branding_domain_key f4199dab 
 index company_branding_pkey abc1bf36 
 index eula_acceptances_pkey edd9931f 
 index eula_acceptances_user_id_version_key fb1667cc 
@@ -310,7 +316,7 @@ policy support_messages.support_messages_read df6da8b7
 policy support_tickets.support_tickets_read 6099fc51 
 table audit_log 89529d30 true
 table companies ca71a4bf true
-table company_branding e39c72ef true
+table company_branding b384a464 true
 table eula_acceptances 5b87fac6 true
 table facilities 13a8527c true
 table form_sends 1b431c6f true
