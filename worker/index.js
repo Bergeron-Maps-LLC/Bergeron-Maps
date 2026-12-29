@@ -3,6 +3,7 @@
 //   POST /api/contact  Talk to us on the purchase page, emailed to the company inbox;
 //   POST /api/quote    Request a quote: the quote to the customer, a copy to the company inbox (worker/quote.js);
 //   POST /api/access   the "you've been given access" email to a person a manager just added.
+//   POST /api/auth-email   Supabase's Send Email hook: the sign-in emails, with white-label branding (authEmail.js).
 //   POST /api/checkout and /api/stripe-webhook  Get Your Map Now payments (worker/stripe.js),
 //                      which also open and pause accounts (worker/accounts.js).
 //   POST /api/billing and /api/billing-portal  the account lead's Billing page (worker/billing.js).
@@ -41,6 +42,8 @@ import { emailWords } from '../src/i18n/emails.ts';
 import { customerLanguage, letter, heading, para, small, greeting } from './emailParts.js';
 import { sendInvoice } from './invoices.js';
 import { maintenance, sendMaintenanceEmails } from './maintenance.js';
+import { authEmail } from './authEmail.js';
+import { brandEmail, emailBrand } from './emailBrand.js';
 
 const FIELDS = ['Name', 'Company', 'Work email', 'Industry', 'Number of sites', 'Anything else', 'Page'];
 
@@ -61,6 +64,7 @@ export default {
     if (url.pathname === '/api/send-invoice') return sendInvoice(request, env);
     if (url.pathname === '/api/support') return support(request, env);
     if (url.pathname === '/api/maintenance') return maintenance(request, env);
+    if (url.pathname === '/api/auth-email') return authEmail(request, env);
     return env.ASSETS.fetch(request);
   },
   // The daily cron in wrangler.jsonc: grace-period reminders to customers with an overdue payment, and
@@ -187,9 +191,11 @@ export async function access(request, env, send = fetch) {
   if (!(await takePersonSend(env, send, 'access', manager.id)))
     return reply(429, { success: false, error: 'That is the most access emails for today. Copy the invite message instead.' });
 
-  const [co, fac] = await Promise.all([
+  const [co, fac, brandRow] = await Promise.all([
     db(`companies?id=eq.${company}&select=name`),
     db(`facilities?company_id=eq.${company}&select=id,name,slug&order=name`),
+    // A white-label company's access emails carry its brand (emailBrand.js); everyone in it may read the row.
+    db(`company_branding?company_id=eq.${company}&enabled=is.true&select=display_name,logo_path,brand_color,bar_color`),
   ]);
   const companyName = (co.ok && (await co.json())[0]?.name) || 'your company';
   const sites = fac.ok ? await fac.json() : [];
@@ -206,17 +212,17 @@ export async function access(request, env, send = fetch) {
   const kind = role === 'employee' ? 'view' : role === 'owner' || !ids ? 'manageAll' : 'manage';
   const subject = words.access.subject(one ? one.name : companyName);
   const { html, text } = accessEmail({ words, kind, where: esc(where), link: esc(link), email: esc(email), lang: lang || 'en', subject });
+  const branded = brandRow.ok ? ((await brandRow.json().catch(() => [])) || [])[0] : null;
+  const brand = branded ? emailBrand({ ...branded, company_name: companyName }, env.SUPABASE_URL) : null;
   const res = await send('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      from: CUSTOMER_FROM,
-      reply_to: SUPPORT_EMAIL,
-      to: [email],
-      subject: subject.replace(/[\r\n]+/g, ' '),
-      html,
-      text,
-    }),
+    body: JSON.stringify(
+      brandEmail(
+        { from: CUSTOMER_FROM, reply_to: SUPPORT_EMAIL, to: [email], subject: subject.replace(/[\r\n]+/g, ' '), html, text },
+        brand,
+      ),
+    ),
   });
   if (!res.ok) return reply(502, { success: false, error: 'Email service failed' });
   return reply(200, { success: true });

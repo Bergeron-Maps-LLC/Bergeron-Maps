@@ -25,6 +25,9 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const FONT = 'font-family:Arial,Helvetica,sans-serif;';
 
 /** Same frame as the sign-in emails in supabase/email-templates/: logo bar, white card, small footer. */
+/** Our logo bar at the top of every email; a white-label company's replaces it (emailBrand.js). */
+export const LOGO_BAR =
+  '<tr><td style="padding:24px 28px;background:#0b0b0b;"><img src="https://bergeronmaps.com/img/email/lockup.png" width="331" height="40" alt="Bergeron Maps" style="display:block;border:0;"></td></tr>';
 /** The footer: the site, then "Questions? Email support@..." in the email's language. */
 export const footerWith = ([before, after]) =>
   `<a href="https://bergeronmaps.com" style="color:#777777;">bergeronmaps.com</a><br>${esc(before)}<a href="mailto:support@bergeronmaps.com" style="color:#777777;">support@bergeronmaps.com</a>${esc(after)}`;
@@ -42,7 +45,7 @@ export function shell(inner, footer = FOOTER, htmlLang = 'en', preview = '') {
 <body style="margin:0;padding:0;background:#f2f2ef;">
 ${hidden}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f2ef;"><tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #dcdcd6;">
-<tr><td style="padding:24px 28px;background:#0b0b0b;"><img src="https://bergeronmaps.com/img/email/lockup.png" width="331" height="40" alt="Bergeron Maps" style="display:block;border:0;"></td></tr>
+${LOGO_BAR}
 <tr><td style="padding:28px 28px 8px;${FONT}color:#0b0b0b;">
 ${inner}
 </td></tr>

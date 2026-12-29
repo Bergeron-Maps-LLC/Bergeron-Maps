@@ -21,7 +21,13 @@ const req = (body: unknown, token = 'admin-jwt', origin = 'https://bergeronmaps.
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
 
 /** A fake Supabase and Resend: `sentToday` emails already went out today, `people` are still to tell. */
-function fake({ admin = true, people = [person(1, 'es'), person(2)], sentToday = 0, window = win as unknown } = {}) {
+function fake({
+  admin = true,
+  people = [person(1, 'es'), person(2)],
+  sentToday = 0,
+  window = win as unknown,
+  brands = [] as unknown[],
+} = {}) {
   const calls: { url: string; init: RequestInit }[] = [];
   const fn = vi.fn(async (url: string, init: RequestInit = {}) => {
     calls.push({ url, init });
@@ -30,6 +36,7 @@ function fake({ admin = true, people = [person(1, 'es'), person(2)], sentToday =
     if (url.includes('/maintenance_emails?'))
       return json(Array.from({ length: sentToday }, (_, i) => ({ user_id: `x${i}` })));
     if (url.endsWith('/rpc/maintenance_recipients')) return json(people);
+    if (url.endsWith('/rpc/email_brands')) return json(brands);
     if (url.endsWith('/maintenance_emails')) return new Response(null, { status: 201 });
     if (url === 'https://api.resend.com/emails/batch') return json({ data: [] });
     return json({}, 404);
@@ -55,6 +62,15 @@ describe('POST /api/maintenance', () => {
       { window_id: id, user_id: 'u1' },
       { window_id: id, user_id: 'u2' },
     ]);
+  });
+
+  it('a white-label company’s managers get the notice with its brand, others get ours', async () => {
+    const f = fake({ brands: [{ user_id: 'u2', company_name: 'Company', display_name: 'Company Parking' }] });
+    await maintenance(req({ window: id }), env, f.fn, NOW);
+    const [ours, theirs] = f.batch();
+    expect(ours.from).toBe('Bergeron Maps <noreply@bergeronmaps.com>');
+    expect(theirs.from).toBe('Company Parking <noreply@bergeronmaps.com>');
+    expect(theirs.html).not.toContain('Bergeron Maps');
   });
 
   it('stays within the day’s email budget and leaves the rest for the daily run', async () => {
