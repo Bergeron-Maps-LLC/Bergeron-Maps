@@ -77,16 +77,18 @@ a { color: inherit; }
 .stepbar li.on { color: var(--fg); font-weight: 600; }
 .stepbar li.on .dot { background: var(--sign); border-color: var(--sign); color: var(--ink); }
 .stepbar li.past .dot { background: var(--fg); border-color: var(--fg); color: var(--paper); }
-/* Phones: four steps fit on one line when only the current step shows its name. */
-@media (max-width: 559px) {
+/* Phones and small tablets: all five steps fit on one line when only the current step shows its name. */
+@media (max-width: 719px) {
   .stepbar ol { gap: 12px; }
   .stepbar li:not(.on) .name { display: none; }
-  .stepbar li:not(:last-child)::after { width: 20px; margin-left: 4px; }
+  /* The lines shrink when the current step's name is long (Agreements), so all five steps fit. */
+  .stepbar li:not(:last-child)::after { width: auto; flex: 0 1 20px; margin-left: 4px; }
 }
 /* The smallest phones (320px): shorter lines between steps so all five fit. */
 @media (max-width: 379px) {
-  .stepbar ol { gap: 8px; }
-  .stepbar li:not(:last-child)::after { width: 12px; margin-left: 0; }
+  .stepbar ol { gap: 6px; }
+  .stepbar li { gap: 6px; }
+  .stepbar li:not(:last-child)::after { flex-basis: 12px; min-width: 6px; margin-left: 0; }
 }
 
 main .wrap { padding-top: 32px; padding-bottom: 72px; }

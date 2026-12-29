@@ -62,3 +62,24 @@ test('the self-running demos stay quiet for screen readers; what a visitor finds
   await expect(page.locator('#hp-live')).toHaveText(/^EV charger 1, Floor 1/);
   await expect(page.locator('#dm-live')).toHaveText('');
 });
+
+test('the purchase page step bar fits phones and small tablets on every step, Agreements included', async ({
+  page,
+}) => {
+  await page.route(/\/get-your-map\/(page\.(js|css)|agreements\.json)$/, (r) =>
+    r.fulfill({ path: `site${new URL(r.request().url()).pathname}` }),
+  );
+  for (const width of [320, 390, 600]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/site/get-your-map/index.html');
+    const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(await sideways(), `step 1 at ${width}px`).toBeLessThanOrEqual(0);
+    await page.click('#go2');
+    await page.fill('#co', 'Company');
+    await page.fill('#nm', 'Pat');
+    await page.fill('#em', 'pat@example.com');
+    await page.click('#go3');
+    await expect(page.locator('#s3')).toBeVisible();
+    expect(await sideways(), `Agreements step at ${width}px`).toBeLessThanOrEqual(0);
+  }
+});

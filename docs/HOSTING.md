@@ -106,11 +106,15 @@ there and sends any other page to `/app/` (`worker/index.js`).
    record must be DNS only (grey cloud).
 4. **Supabase, Authentication, URL Configuration, Redirect URLs:** add
    `https://maps.companyname.com/app/**` so sign-in links can return there.
+   **Cloudflare, Turnstile, the `Sign-in` widget, Hostnames:** add `maps.companyname.com`. The sign-in
+   bot check only runs on the widget's hostnames (docs/EMAIL.md, section 7); without this, Email me a
+   link on their address fails with a bot check error. The free plan allows 10 hostnames per widget,
+   and `bergeronmaps.com` and `bergeronmaps.workers.dev` already use two, so ask before the ninth company.
 5. The Worker checks the record about once a minute while the Branding page is open, and every
    address still waiting each day, using Google's public DNS (`worker/domains.js`). When it finds the
    record it marks the address live: app links, QR codes and access emails then use it. If their DNS
    hides the record (some providers flatten it) and `https://maps.companyname.com/api/domain-ping`
    already answers, use **Mark live** on All accounts.
 
-Removing an address: clear it on All accounts, delete the custom hostname in Cloudflare and the
-redirect URL in Supabase. QR signs printed with it stop working, so print new ones first.
+Removing an address: clear it on All accounts, delete the custom hostname in Cloudflare, its hostname on
+the Turnstile widget and the redirect URL in Supabase. QR signs printed with it stop working, so print new ones first.
