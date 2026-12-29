@@ -133,6 +133,7 @@ describe('private maps stay private', () => {
     // can_view_map_image only answers yes for pictures in a public live map (see map-images tests).
     expect(rows.map((r) => r.f)).toEqual([
       'can_view_map_image',
+      'get_domain_brand',
       'get_public_branding',
       'get_public_map',
       'get_public_site',

@@ -1,4 +1,5 @@
 import { useTr } from '../i18n/appText';
+import { linkBase } from '../cloud/linkBase';
 import { useShownBrand } from '../ui/brandContext';
 import { useEffect, useState } from 'react';
 import type { MapDocument } from '../model/types';
@@ -80,7 +81,7 @@ export function FloorSignsDialog({
     if (!w) return setBlocked(true);
     setBlocked(false);
     markSignPrinted();
-    const base = `${window.location.origin}${window.location.pathname}`;
+    const base = linkBase();
     void printSigns(
       w,
       chosen.map((r) => ({

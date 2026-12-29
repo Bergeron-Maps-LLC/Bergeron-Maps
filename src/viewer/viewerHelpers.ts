@@ -1,4 +1,5 @@
 /** Small helpers for the viewer: link hints in the address, describing a picked object, search and screen reader text, sharing. */
+import { linkBase } from '../cloud/linkBase';
 import type { Language } from '../i18n/languages';
 import { useEffect, useState } from 'react';
 import { ASSET_BY_KEY } from '../assets/library';
@@ -26,7 +27,7 @@ export function atHint(): string | null {
 /** A link to this map that opens on one space or place (the published map, never the draft). */
 export function linkTo(objectId: string): string {
   const [route] = window.location.hash.split('?');
-  return `${window.location.origin}${window.location.pathname}${route}?at=${encodeURIComponent(objectId)}`;
+  return `${linkBase()}${route}?at=${encodeURIComponent(objectId)}`;
 }
 
 /** "Dec 2, 2:05 PM" in the reader's language, with our own month names where browsers have none (Haitian Creole). */

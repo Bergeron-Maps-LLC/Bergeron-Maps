@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BRAND_FILE_TYPES, type Branding } from '../model/branding';
+import { BRAND_FILE_TYPES, isOurHost, type Branding } from '../model/branding';
 import { friendly, supabase } from './client';
 
 /**
@@ -16,6 +16,8 @@ export const NO_BRANDING: Branding = {
   iconPath: null,
   brandColor: null,
   barColor: null,
+  domain: null,
+  domainLive: false,
 };
 
 type Row = {
@@ -25,6 +27,8 @@ type Row = {
   icon_path: string | null;
   brand_color: string | null;
   bar_color: string | null;
+  domain?: string | null;
+  domain_live?: boolean;
 };
 
 /** The address a stored logo or icon loads from. */
@@ -40,6 +44,8 @@ const fromRow = (r: Row | null): Branding =>
         iconPath: r.icon_path,
         brandColor: r.brand_color,
         barColor: r.bar_color,
+        domain: r.domain ?? null,
+        domainLive: r.domain_live === true,
       }
     : NO_BRANDING;
 
@@ -78,7 +84,7 @@ export function useBranding(companyId: string | null): { branding: Branding; loa
     let alive = true;
     void supabase
       .from('company_branding')
-      .select('enabled, display_name, logo_path, icon_path, brand_color, bar_color')
+      .select('enabled, display_name, logo_path, icon_path, brand_color, bar_color, domain, domain_live')
       .eq('company_id', companyId)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -148,3 +154,56 @@ export async function saveBranding(companyId: string, b: Branding): Promise<stri
 /** Admins only: turns the paid white-label add-on on or off for a company. */
 export const setWhiteLabel = (companyId: string, on: boolean) =>
   supabase!.rpc('admin_set_white_label', { p_company: companyId, p_on: on });
+
+/**
+ * On a company's own map address (maps.companyname.com), its brand for the screens before anyone
+ * signs in: read with get_domain_brand, which answers only while white-label is on.
+ */
+export function useDomainBrand(): { branding: Branding; companyName: string } {
+  const host = typeof window === 'undefined' ? '' : window.location.hostname;
+  const ours = isOurHost(host);
+  const [state, setState] = useState<{ branding: Branding; companyName: string }>(() => ({
+    branding: ours ? NO_BRANDING : cached(`host:${host}`),
+    companyName: '',
+  }));
+  useEffect(() => {
+    if (ours || !supabase) return;
+    let alive = true;
+    void supabase.rpc('get_domain_brand', { p_host: host }).then(({ data, error }) => {
+      if (!alive || error) return;
+      const r = ((data ?? []) as (Omit<Row, 'enabled'> & { company_name: string })[])[0];
+      const branding = r ? fromRow({ ...r, enabled: true, domain: host, domain_live: true }) : NO_BRANDING;
+      remember(`host:${host}`, branding);
+      setState({ branding, companyName: r?.company_name ?? '' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [host, ours]);
+  return state;
+}
+
+/** Admins only: set or clear (empty) a company's map address. */
+export const setCompanyDomain = (companyId: string, domain: string) =>
+  supabase!.rpc('admin_set_company_domain', { p_company: companyId, p_domain: domain });
+
+/** Admins only: mark a company's map address live, or not, by hand (when its DNS hides the record). */
+export const setDomainLive = (companyId: string, live: boolean) =>
+  supabase!.rpc('admin_set_domain_live', { p_company: companyId, p_live: live });
+
+/** Asks the Worker to check whether the company's map address points at us yet (worker/domains.js). */
+export async function checkDomain(companyId: string): Promise<{ live: boolean } | null> {
+  try {
+    const token = (await supabase!.auth.getSession()).data.session?.access_token;
+    if (!token) return null;
+    const res = await fetch('/api/domain-check', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ company: companyId }),
+    });
+    const body = (await res.json()) as { live?: boolean };
+    return res.ok ? { live: body.live === true } : null;
+  } catch {
+    return null;
+  }
+}

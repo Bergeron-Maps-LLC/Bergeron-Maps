@@ -861,6 +861,7 @@ describe('third audit (2026-11-10)', () => {
     // (step 26): it only answers yes or no, for pictures in a public live map.
     expect(fns.rows.map((r) => r.proname)).toEqual([
       'can_view_map_image',
+      'get_domain_brand',
       'get_public_branding',
       'get_public_map',
       'get_public_site',

@@ -7,7 +7,7 @@
 // page that doesn't work yet. With a test key it works too, so a test purchase can try it. A
 // company that was not opened by an order (no Stripe customer) never sees it either.
 import { matchLanguage } from '../src/i18n/languages.ts';
-import { ORIGIN, reply, serviceHeaders } from './shared.js';
+import { fromApp, reply, serviceHeaders } from './shared.js';
 import { overVisitorLimit } from './limits.js';
 import { stripeCall, StripeError } from './stripe-api.js';
 import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, checkoutForm } from './orders.js';
@@ -29,7 +29,7 @@ export function billingOn(env) {
 async function leadOf(request, env, send, route) {
   if (request.method !== 'POST') return reply(405, { success: false, error: 'POST only' });
   const origin = request.headers.get('origin') || '';
-  if (!ORIGIN.test(origin)) return reply(403, { success: false, error: 'Not allowed' });
+  if (!fromApp(request)) return reply(403, { success: false, error: 'Not allowed' });
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return reply(401, { success: false, error: 'Sign in first' });
   if (await overVisitorLimit(env, request, route)) return reply(429, { success: false, error: 'Too many tries at once. Wait a minute and try again.' });
