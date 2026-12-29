@@ -218,3 +218,16 @@ test('the preview shows the company’s own live map, with a space picked in the
   await expect(preview).toContainText('Main garage');
   await expect(preview).toContainText(/Space B\d/);
 });
+
+test('on a 320px phone a long company name shortens, and the account button stays on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const db = new MockSupabase(page);
+  db.branding.set(COMPANY.id, { enabled: true, display_name: 'Company Parking and Valet Services' });
+  await db.install(USERS.owner);
+  await page.goto('/#/team');
+  const account = page.locator('.home-header .account-btn');
+  await expect(account).toBeVisible();
+  const box = (await account.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
