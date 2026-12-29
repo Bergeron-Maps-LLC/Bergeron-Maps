@@ -771,7 +771,7 @@ const LEGAL_PAGES = [
     title: 'Privacy Policy | Bergeron Maps',
     heading: 'Privacy Policy',
     desc: 'What information Bergeron Maps collects, how it is used and shared, and the choices you have.',
-    effective: 'December 10, 2026',
+    effective: 'December 28, 2026',
   },
   {
     path: 'terms/',

@@ -10,7 +10,7 @@ export const MONTHLY_STARTS_AFTER_DAYS = 30;
 // The Customer Agreement (the MSA, site/src/legal/customer-agreement.html) the buyer ticks "I agree" to,
 // by version. Saved on the Stripe order so we can show which version each customer accepted; change it
 // whenever that page changes.
-export const TERMS_VERSION = 'msa-2026-12-08-draft';
+export const TERMS_VERSION = 'msa-2026-12-28-draft';
 // Bigger orders go through a conversation first (the assisted path in the sales plan).
 export const MAX_LOCATIONS = 20;
 // Tags these Checkout pages in the Stripe Dashboard so this flow can be told apart from others.
