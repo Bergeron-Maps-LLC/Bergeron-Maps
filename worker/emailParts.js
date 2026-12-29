@@ -73,6 +73,27 @@ export function help(words) {
 ${para(words.helpBody(link(`tel:${SUPPORT_TEL}`, SUPPORT_PHONE), link(`mailto:${SUPPORT_EMAIL}`, SUPPORT_EMAIL)))}`;
 }
 
+/**
+ * The agreements the buyer accepted on the purchase page's Agreements step, as links, so the
+ * customer keeps a copy (Kegan, 2026-12-29). The same pages and order as that step
+ * (site/get-your-map/index.html). Their titles stay in English: the documents are English only.
+ */
+export const AGREEMENT_LINKS = [
+  ['Customer Agreement (MSA)', 'https://bergeronmaps.com/customer-agreement/'],
+  ['Data processing schedule (DPA)', 'https://bergeronmaps.com/customer-agreement/#exhibit-c'],
+  ['Support and service level schedule (SLA)', 'https://bergeronmaps.com/customer-agreement/#exhibit-b'],
+  ['Acceptable use policy (AUP)', 'https://bergeronmaps.com/customer-agreement/#exhibit-d'],
+  ['End User License Agreement (EULA)', 'https://bergeronmaps.com/app/#/eula'],
+  ['Privacy Policy', 'https://bergeronmaps.com/privacy/'],
+  ['Terms of Use', 'https://bergeronmaps.com/terms/'],
+];
+export function agreementLinks(words) {
+  const items = AGREEMENT_LINKS.map(([title, href]) => link(href, esc(title))).join('<br>');
+  return `${subheading(esc(words.agreements.heading))}
+${para(esc(words.agreements.intro))}
+<p style="margin:0 0 24px;font-size:15px;line-height:1.9;">${items}</p>`;
+}
+
 /** A support address link, for sentences that name it ("write to support@…"). */
 export const supportLink = () => link(`mailto:${SUPPORT_EMAIL}`, SUPPORT_EMAIL);
 

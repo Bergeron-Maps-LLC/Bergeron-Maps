@@ -13,6 +13,10 @@ export const ht: CustomerWords = {
   days: (n) => `${n} jou`,
   locations: (n) => `${n} ${s(n, 'kote', 'kote')}`,
   perMonth: (amount) => `${amount} pa mwa`,
+  agreements: {
+    heading: 'Akò ou yo',
+    intro: 'Pou dosye ou, men akò ou te aksepte pou konpayi ou. Ou ka louvri yo nenpòt ki lè. Dokiman yo an angle.',
+  },
 
   order: {
     heading: 'Kòmand ou',

@@ -4,10 +4,10 @@
 //   - moreLocationsMessage: a later order from the same Stripe customer, which adds locations.
 // Both are plain data in, {subject, html, text} out, so the tests render exactly what customers
 // get. accounts.js sends them. The first steps match the Getting started checklist on the home
-// page (src/model/gettingStarted.ts). `lang` is the buyer's language from the order.
+// page (src/model/gettingStarted.ts), and both end with links to the agreements. `lang` is the buyer's language from the order.
 
 import { esc } from './shared.js';
-import { customerLanguage, letter, heading, para, small, rule, subheading, steps, summary, greeting, button } from './emailParts.js';
+import { customerLanguage, letter, heading, para, small, rule, subheading, steps, summary, greeting, button, agreementLinks } from './emailParts.js';
 
 /**
  * The welcome for a first order. `link` is the one-time sign-in link ('' when Supabase wouldn't
@@ -31,7 +31,8 @@ ${summary(o.heading, [
   [o.locations, String(locations)],
   [o.contract, term === 6 || term === 12 ? esc(o.contractValue(term)) : ''],
   [o.monthlyFee, esc(o.monthlyStarts)],
-])}`;
+])}
+${agreementLinks(w)}`;
   return { subject: x.subject, ...letter(L, { preview: x.preview, body, closing: w.welcomeAboard }) };
 }
 
@@ -51,6 +52,7 @@ ${summary(o.heading, [
   [o.company, esc(company)],
   [o.newLocations, String(n)],
   [o.monthlyFee, esc(o.monthlyStarts)],
-])}`;
+])}
+${agreementLinks(w)}`;
   return { subject: x.subject(n), ...letter(L, { preview: x.preview(n), body }) };
 }

@@ -11,6 +11,11 @@ export const tl: CustomerWords = {
   days: (n) => `${n} araw`,
   locations: (n) => `${n} lokasyon`,
   perMonth: (amount) => `${amount} bawat buwan`,
+  agreements: {
+    heading: 'Ang mga kasunduan mo',
+    intro:
+      'Para sa iyong talaan, narito ang mga kasunduang tinanggap mo para sa iyong kumpanya. Buksan ang mga ito kahit kailan. Nasa Ingles ang mga dokumento.',
+  },
 
   order: {
     heading: 'Ang order mo',

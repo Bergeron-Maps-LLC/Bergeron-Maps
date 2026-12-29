@@ -59,6 +59,11 @@ describe('payment emails', () => {
     expect(m.html).toContain('Your account is open. Here are your first steps.');
     expect(m.text).toContain(`Sign in and get started: ${APP}?token_hash=t&type=magiclink&auto=1`);
     expect(m.text).toContain('The Bergeron Maps team');
+    // A copy of the agreements the buyer accepted at checkout.
+    expect(m.html).toContain('Your agreements');
+    expect(m.text).toContain('Customer Agreement (MSA): https://bergeronmaps.com/customer-agreement/');
+    expect(m.text).toContain('Data processing schedule (DPA): https://bergeronmaps.com/customer-agreement/#exhibit-c');
+    expect(m.text).toContain('Terms of Use: https://bergeronmaps.com/terms/');
   });
   it('without a sign-in link the welcome opens sign-in with the email filled in, and skips an unknown term', () => {
     const m = welcomeMessage({ ...first, term: null, link: '' });
