@@ -1,4 +1,4 @@
-import { msg, tr, useTr } from '../i18n/appText';
+import { msg, useTr } from '../i18n/appText';
 import { useMemo, useRef, useState } from 'react';
 import { createMap } from '../model/factory';
 import {
@@ -12,18 +12,6 @@ import {
 import type { MapDocument } from '../model/types';
 import { Dialog } from '../ui/Dialog';
 import { LotPreview } from './LotPreview';
-import { setStartPhoto } from '../editor/startPhoto';
-import { MAX_IMAGE_BYTES } from '../editor/imageStore';
-
-const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
-
-/** Why a chosen sketch photo can't be used, in plain words, or '' when it can. */
-function photoProblem(file: File): string {
-  if (!PHOTO_TYPES.split(',').includes(file.type))
-    return tr('Use a JPG, PNG or WebP photo. iPhone photos in HEIC can be saved as JPG first.');
-  if (file.size > MAX_IMAGE_BYTES) return tr('That photo is larger than 15 MB. Use a smaller copy.');
-  return '';
-}
 
 const FIELDS: { key: keyof QuickLotSpec; label: string; hint: string }[] = [
   { key: 'floors', label: msg('Floors'), hint: msg('1 for a surface lot') },
@@ -34,8 +22,7 @@ const FIELDS: { key: keyof QuickLotSpec; label: string; hint: string }[] = [
 
 /**
  * New map, built for the busy manager: answer four numbers and get a full,
- * numbered layout to adjust, lay a photo of the paper sketch under the map to
- * draw over, or start from an empty canvas.
+ * numbered layout to adjust, or start from an empty canvas.
  */
 export function NewMapDialog({
   site,
@@ -48,10 +35,7 @@ export function NewMapDialog({
 }) {
   const t = useTr();
   const [name, setName] = useState('');
-  const [mode, setMode] = useState<'quick' | 'photo' | 'blank'>('quick');
-  // "Draw over a photo of your sketch": the photo goes under the new map when the editor opens it.
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoError, setPhotoError] = useState('');
+  const [mode, setMode] = useState<'quick' | 'blank'>('quick');
   // A double-click (or Enter then a click) must not create the map twice and use up two slots.
   const busy = useRef(false);
   const [creating, setCreating] = useState(false);
@@ -75,19 +59,12 @@ export function NewMapDialog({
 
   // A new site needs a real name; otherwise empty "Untitled site" entries pile up on the home page.
   const needsName = !site && !name.trim();
-  const needsPhoto = mode === 'photo' && !photo;
-  const pickPhoto = (file: File | undefined) => {
-    const problem = file ? photoProblem(file) : '';
-    setPhotoError(problem);
-    setPhoto(file && !problem ? file : null);
-  };
   const fallback = t('New map');
   const create = async () => {
-    if (needsName || needsPhoto || busy.current) return;
+    if (needsName || busy.current) return;
     busy.current = true;
     setCreating(true);
     try {
-      setStartPhoto(mode === 'photo' ? photo : null);
       const title = name.trim() || fallback;
       await onCreate(mode === 'quick' ? createQuickLot(title, spec) : createMap(title), site);
     } finally {
@@ -109,15 +86,13 @@ export function NewMapDialog({
           <button
             className="btn primary"
             onClick={() => void create()}
-            disabled={needsName || needsPhoto || creating}
-            title={needsName ? t('Enter a site name first') : needsPhoto ? t('Choose a photo first') : undefined}
+            disabled={needsName || creating}
+            title={needsName ? t('Enter a site name first') : undefined}
             data-testid="create-map"
           >
             {mode === 'quick'
               ? t.n(total, 'Create map with {n} space', 'Create map with {n} spaces')
-              : mode === 'photo'
-                ? t('Create map and add photo')
-                : t('Create blank map')}
+              : t('Create blank map')}
           </button>
         </>
       }
@@ -152,17 +127,6 @@ export function NewMapDialog({
           >
             <strong>{t('Build it for me')}</strong>
             <span>{t('Answer four numbers, adjust after')}</span>
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={mode === 'photo'}
-            className={mode === 'photo' ? 'on' : ''}
-            onClick={() => setMode('photo')}
-            data-testid="mode-photo"
-          >
-            <strong>{t('Draw over a photo')}</strong>
-            <span>{t('Your sketch goes under the map')}</span>
           </button>
           <button
             type="button"
@@ -214,36 +178,6 @@ export function NewMapDialog({
                     )}
               </figcaption>
             </figure>
-          </div>
-        )}
-        {mode === 'photo' && (
-          <div className="photo-start">
-            <label className="btn">
-              {photo ? t('Choose another photo') : t('Choose a photo')}
-              <input
-                type="file"
-                accept={PHOTO_TYPES}
-                hidden
-                onChange={(e) => pickPhoto(e.target.files?.[0])}
-                data-testid="photo-file"
-              />
-            </label>
-            {photo && (
-              <p className="muted ellipsis" data-testid="photo-name">
-                {photo.name}
-              </p>
-            )}
-            {photoError && (
-              <p className="error-text" role="alert">
-                {photoError}
-              </p>
-            )}
-            <ul className="photo-tips muted small">
-              <li>{t('Take the photo from straight above, with the whole page in the picture.')}</li>
-              <li>{t('Use one photo for each floor.')}</li>
-              <li>{t('JPG, PNG or WebP, up to 15 MB.')}</li>
-              <li>{t('Draw one row along the sketch and type how many spaces it has. The photo resizes to fit.')}</li>
-            </ul>
           </div>
         )}
         <button type="submit" hidden />

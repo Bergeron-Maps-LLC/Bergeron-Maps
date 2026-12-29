@@ -13,6 +13,11 @@ export const es: CustomerWords = {
   days: (n) => `${n} ${s(n, 'día', 'días')}`,
   locations: (n) => `${n} ${s(n, 'ubicación', 'ubicaciones')}`,
   perMonth: (amount) => `${amount} al mes`,
+  agreements: {
+    heading: 'Sus acuerdos',
+    intro:
+      'Para sus registros, estos son los acuerdos que aceptó para su empresa. Puede abrirlos cuando quiera. Los documentos están en inglés.',
+  },
 
   order: {
     heading: 'Su pedido',

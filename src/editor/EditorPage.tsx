@@ -19,9 +19,6 @@ import { useAutosave } from './useAutosave';
 import { clearBackup, readBackup, sameMapContent, type UnsavedBackup } from '../storage/unsavedBackup';
 import { setImageUploader } from './imageStore';
 import { useKeyboard } from './useKeyboard';
-import { hasStartPhoto, takeStartPhoto } from './startPhoto';
-import { loadBackgroundFile } from './LayersPanel';
-import { fitFloor } from './view';
 import type { Section } from '../model/workspace';
 import { HelpHost } from '../ui/Help';
 import { WorkspaceRail } from '../ui/Workspace';
@@ -96,31 +93,6 @@ export function EditorPage({ mapId, repo, sections }: { mapId: string; repo: Map
       alive = false;
     };
   }, [mapId, repo]);
-
-  // A new map started from a sketch photo: the photo goes under the map once the canvas has measured
-  // itself, so it lands in the middle of the screen, and the view fits it.
-  const loaded = !!doc;
-  useEffect(() => {
-    if (!loaded || !hasStartPhoto()) return;
-    const apply = () => {
-      const photo = takeStartPhoto();
-      if (!photo) return;
-      // Sketches aren't to scale: the first row's real count sets the photo's size (model/photoFit.ts).
-      loadBackgroundFile(
-        photo,
-        fitFloor,
-        tr('Draw one row along your sketch and type how many spaces it has. The photo resizes to match.'),
-      );
-    };
-    if (useEditor.getState().viewSize.width > 0) return apply();
-    const stop = useEditor.subscribe((s) => {
-      if (s.viewSize.width > 0) {
-        stop();
-        apply();
-      }
-    });
-    return stop;
-  }, [loaded]);
 
   const recover = async () => {
     const b = backup;

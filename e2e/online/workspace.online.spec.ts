@@ -8,9 +8,6 @@ import { COMPANY, MockSupabase, SITE_A, USERS } from './mock-supabase';
  * first map, the editor beside the side bar, and training and help everywhere.
  */
 
-/** Any small real PNG stands in for a phone photo of a paper sketch. */
-const SKETCH = readFileSync('site/favicon-32.png');
-
 function newPaidCompany(page: import('@playwright/test').Page) {
   const sb = new MockSupabase(page);
   // What worker/accounts.js opens for an online order: one placeholder site, no address yet.
@@ -19,9 +16,7 @@ function newPaidCompany(page: import('@playwright/test').Page) {
   return sb;
 }
 
-test('a new buyer sets up the company, then goes straight to building the first map from a sketch photo', async ({
-  page,
-}) => {
+test('a new buyer sets up the company, then goes straight to building the first map', async ({ page }) => {
   const sb = newPaidCompany(page);
   await sb.install(USERS.owner);
   await page.goto('/');
@@ -30,24 +25,17 @@ test('a new buyer sets up the company, then goes straight to building the first 
   await page.getByPlaceholder('Street, city, state').fill('1 Main St, Springfield, MA');
   await page.getByTestId('setup-save').click();
 
-  // New map opens for the site at once, with three ways to start.
+  // New map opens for the site at once, with two ways to start.
   const dialog = page.getByRole('dialog', { name: 'New map at North Garage' });
   await expect(dialog).toBeVisible();
   // The placeholder's link ("first-location") is made again from the real name, so public links and QR signs read well.
   expect(sb.sites[0].slug).toBe('north-garage');
-  for (const m of ['quick', 'photo', 'blank']) await expect(page.getByTestId(`mode-${m}`)).toBeVisible();
-  await page.getByTestId('mode-photo').click();
-  await expect(page.getByTestId('create-map')).toBeDisabled();
-  // A photo the editor can't use is refused in plain words, before anything is made.
-  await page.getByTestId('photo-file').setInputFiles({ name: 'sketch.heic', mimeType: 'image/heic', buffer: SKETCH });
-  await expect(dialog.getByRole('alert')).toContainText('JPG, PNG or WebP');
-  await page.getByTestId('photo-file').setInputFiles({ name: 'sketch.png', mimeType: 'image/png', buffer: SKETCH });
-  await expect(page.getByTestId('photo-name')).toHaveText('sketch.png');
+  for (const m of ['quick', 'blank']) await expect(page.getByTestId(`mode-${m}`)).toBeVisible();
+  await expect(page.getByTestId('mode-photo')).toHaveCount(0);
   await page.getByTestId('map-name-input').fill('Level 1');
   await page.getByTestId('create-map').click();
 
-  // The editor opens with the photo already under the map.
-  await expect(page.getByText('Draw one row along your sketch')).toBeVisible();
+  // The editor opens beside the side bar's icon rail.
   await expect(page.getByTestId('workspace-rail')).toBeVisible();
 });
 

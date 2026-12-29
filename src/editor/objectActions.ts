@@ -12,8 +12,7 @@ import { limitCuts, MAX_CUT_POINTS, thinRing } from '../model/cutLimits';
 import { newId } from '../model/ids';
 import { placeObjects as placeObjectsOn, resolveTargetLayer } from '../model/layers';
 import { highestNumber } from '../model/numbering';
-import { fitPhotoToRow } from '../model/photoFit';
-import { buildRowSpaces, normalizeRows, regenerateRow, rowGeometry, SPACE_FILL } from '../model/rows';
+import { buildRowSpaces, normalizeRows, regenerateRow, SPACE_FILL } from '../model/rows';
 import type { AssetObject, Floor, MapDocument, MapObject, RowSpec, SpaceObject } from '../model/types';
 import { currentFloor, editableIds, growTextBox } from './storeHelpers';
 import type { EditorActions, StoreKit } from './storeTypes';
@@ -401,13 +400,13 @@ export const objectActions = ({ set, get, commit, notify, remember, nextName, pa
       });
       set({ selection: [id], tool: { type: 'select' } });
     },
-    openRowDialog(anchor, count, drawn) {
-      set({ rowDialog: { anchor, count, drawn }, tool: { type: 'select' } });
+    openRowDialog(anchor, count) {
+      set({ rowDialog: { anchor, count }, tool: { type: 'select' } });
     },
     closeRowDialog() {
       set({ rowDialog: null });
     },
-    addRow(spec, anchor, fitPhoto) {
+    addRow(spec, anchor) {
       const floor = currentFloor(get());
       if (!floor) return;
       const row: RowSpec = { ...spec, id: newId('row') };
@@ -415,10 +414,6 @@ export const objectActions = ({ set, get, commit, notify, remember, nextName, pa
       commit((_d, f) => {
         f.rows[row.id] = row;
         f.objects.push(...spaces);
-        if (fitPhoto && f.background) {
-          const rowLength = row.count * rowGeometry(row).pitch;
-          Object.assign(f.background, fitPhotoToRow(f.background, fitPhoto.from, fitPhoto.length, rowLength));
-        }
       });
       set({ selection: spaces.map((s) => s.id), enteredRowId: null, rowDialog: null });
     },

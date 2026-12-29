@@ -403,7 +403,7 @@ p, li, dd { text-wrap: pretty; }
 /* Legal pages (privacy, terms): long text in one readable column. The agreement's fill-in lines
    ("Email: ____") are one long word, so they may break to fit a phone. */
 .legal { max-width: 46rem; color: rgb(11 11 11 / 0.85); line-height: 1.65; overflow-wrap: anywhere; }
-.legal h2 { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; line-height: 1.25; color: var(--color-ink); }
+.legal h2 { scroll-margin-top: 5rem; margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; line-height: 1.25; color: var(--color-ink); }
 .legal h2:first-child { margin-top: 0; }
 .legal h3 { margin: 2rem 0 0.75rem; font-size: 1.15rem; font-weight: 600; color: var(--color-ink); }
 .legal p, .legal ul, .legal ol { margin: 0 0 1rem; }

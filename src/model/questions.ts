@@ -33,7 +33,7 @@ export const QUESTIONS: QuestionGroup[] = [
       ],
       [
         'Can I use my paper drawing?',
-        'Yes. Take a photo of it with your phone. Choose New map, then Draw over a photo. Draw one row along the sketch and type how many spaces it has. The photo resizes to fit. Then draw the rest.',
+        'Yes. Take a photo of it with your phone, from straight above. In the map editor, open Layers and choose Upload site plan or aerial photo. Then draw your rows over it.',
       ],
       ['Do I need to save?', 'No. The map saves as you work. You see Saved at the top of the editor.'],
       [

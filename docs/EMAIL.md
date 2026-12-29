@@ -22,6 +22,13 @@ support email, reply), a sign-off from the team, and a hidden preview line for t
 emails, the help section and the sign-off are in `src/i18n/customerEmails/`, one file per language; the sign-in,
 access and maintenance words stay in `src/i18n/emails.ts`. The plain-text copy is written from the same HTML.
 
+White-label companies (2026-12-29): the sign-in, access and maintenance emails their people get carry the company's
+name (also as the sender name), logo and colors instead of ours (`worker/emailBrand.js`); the address stays
+noreply@bergeronmaps.com and the help section keeps our support phone and address, because support is ours. A person
+gets a company's brand only when that one white-label company is all they belong to (`email_brands`, migration
+`20261229010000_email_branding.sql`). Sign-in emails need the Send Email hook in section 8 for this; until it is on,
+Supabase sends them from the templates as before. Billing emails stay ours: the company pays us.
+
 Not sent by email (shown in the app only): manager access requests, access removed or moved (offboarding and
 transfers), changes to someone's existing access, new account set up. **Copy invite message** on Sites and
 people is still there for sending it another way, and is the fallback if the email can't be sent.
@@ -166,3 +173,23 @@ token before sending any sign-in email. The check is off until both halves below
 
 To turn it off: switch off CAPTCHA protection in Supabase first, then delete the GitHub variable and deploy.
 The welcome email's one-time link and the code typed from an email don't need the check (they don't send email).
+
+## 8. Sign-in emails with white-label branding (Send Email hook, free)
+
+Supabase can hand every sign-in email to our Worker (`worker/authEmail.js`, `POST /api/auth-email`), which sends the
+same email as the templates in section 3, in the person's language (now the subject too), and puts a white-label
+company's brand on it. Supabase's Free plan includes this hook. Do these in this order, or sign-in emails stop:
+
+1. Run `supabase/migrations/20261229010000_email_branding.sql` in the SQL Editor, and let the app update with it go live.
+2. Supabase dashboard, **Authentication, Hooks, Add hook, Send Email hook**: type **HTTPS**, URL
+   `https://bergeronmaps.com/api/auth-email`. Press **Generate secret** and copy it (it starts `v1,whsec_`). Don't
+   turn the hook on yet.
+3. Cloudflare dashboard, the `bergeron-maps` Worker, **Settings, Variables and Secrets, Add**: type **Secret**, name
+   `AUTH_EMAIL_HOOK_SECRET`, the value you copied. Deploy.
+4. Back in Supabase, turn the hook on and save.
+5. Sign in with a test address (section 4). If no email comes, turn the hook off: Supabase goes straight back to the
+   templates.
+
+The Worker checks Supabase's signature on every call and refuses calls older than five minutes. If the brand can't
+be read, it sends ours, so sign-in never waits on branding. Resend's daily limit (100 on the free plan) counts these
+emails the same as before.
