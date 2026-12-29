@@ -347,10 +347,10 @@ function header(p, current, path) {
         <a class="hover:text-white" href="${p}#platform">Platform</a>
         <a class="hover:text-white" href="${p}about/">About</a>
       </nav>
-      <div class="ml-auto flex items-center gap-3 sm:gap-5 lg:ml-0">
+      <div class="ml-auto flex items-center gap-2 min-[360px]:gap-3 sm:gap-5 lg:ml-0">
         <div class="hidden text-[15px] text-white/70 lg:block">${lang('head')}</div>
         <a href="${p}app/" class="hidden whitespace-nowrap text-[15px] text-white/70 hover:text-white sm:inline">Sign in</a>
-        <a href="${p}get-your-map/" class="btn btn-sign whitespace-nowrap !px-3 text-[14px] sm:!px-5 sm:text-[15px]" data-cta>Get your map now</a>
+        <a href="${p}get-your-map/" class="btn btn-sign whitespace-nowrap !px-2.5 text-[14px] min-[360px]:!px-3 sm:!px-5 sm:text-[15px]" data-cta>Get your map now</a>
         <button type="button" class="nav-burger lg:hidden" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>

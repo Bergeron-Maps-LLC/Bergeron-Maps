@@ -83,6 +83,11 @@ a { color: inherit; }
   .stepbar li:not(.on) .name { display: none; }
   .stepbar li:not(:last-child)::after { width: 20px; margin-left: 4px; }
 }
+/* The smallest phones (320px): shorter lines between steps so all five fit. */
+@media (max-width: 379px) {
+  .stepbar ol { gap: 8px; }
+  .stepbar li:not(:last-child)::after { width: 12px; margin-left: 0; }
+}
 
 main .wrap { padding-top: 32px; padding-bottom: 72px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
