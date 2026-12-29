@@ -4,6 +4,7 @@ import { brandFileProblem, normalizeHex, pixelHex, readableColor, type Branding 
 import { Dialog } from '../ui/Dialog';
 import { Icon } from '../ui/icons';
 import { BrandingPreview } from './BrandingPreview';
+import type { BrandPreviewData } from './useBrandPreviewMap';
 import { brandFileUrl, saveBranding, uploadBrandFile } from './brandingStore';
 import { useLogoPixels } from './logoPixels';
 
@@ -30,11 +31,14 @@ type Picked = { file: File; url: string };
 export function BrandingDialog({
   companyId,
   initial,
+  own,
   onClose,
   onSaved,
 }: {
   companyId: string;
   initial: Branding;
+  /** The company's own site and live map for the preview (useBrandPreviewMap.ts). */
+  own?: BrandPreviewData | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -120,7 +124,7 @@ export function BrandingDialog({
           </label>
 
           <div className="brand-field">
-            <span className="brand-label">{t('Logo')}</span>
+            <span className="brand-label">{t('Your company logo')}</span>
             <LogoCanvas
               pixels={pixels}
               logoUrl={logoUrl}
@@ -141,20 +145,25 @@ export function BrandingDialog({
           </div>
 
           <div className="brand-field">
-            <span className="brand-label">{t('App icon')}</span>
+            <span className="brand-label">{t('Small logo (icon)')}</span>
             <div className="brand-icon-row">
-              {iconUrl ? (
-                <img src={iconUrl} alt={t('Your app icon')} className="brand-icon" />
+              {/* Without its own icon, the logo stands in (as it will in the browser tab), so the box is never a blank square. */}
+              {iconUrl || logoUrl ? (
+                <img src={(iconUrl ?? logoUrl)!} alt={t('Your app icon')} className="brand-icon" />
               ) : (
                 <span className="brand-icon empty" />
               )}
               <FileButton
-                label={iconUrl ? t('Replace') : t('Upload')}
+                label={iconUrl ? t('Replace') : t('Upload small logo')}
                 onFile={(f) => choose('icon', f)}
                 testId="branding-icon"
               />
             </div>
-            <span className="muted small">{t('A square picture for the browser tab and phone home screen.')}</span>
+            <span className="muted small">
+              {t(
+                'A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.',
+              )}
+            </span>
           </div>
 
           {COLORS.map((c) => {
@@ -226,7 +235,7 @@ export function BrandingDialog({
         </div>
         <div className="brand-preview-col">
           <span className="brand-label">{t('Live preview')}</span>
-          <BrandingPreview branding={draft} logoUrl={logoUrl} iconUrl={iconUrl} />
+          <BrandingPreview branding={draft} logoUrl={logoUrl} iconUrl={iconUrl} own={own} />
         </div>
       </div>
     </Dialog>
@@ -250,7 +259,7 @@ function LogoCanvas({
   useEffect(() => {
     if (pixels && ref.current) ref.current.getContext('2d')?.putImageData(pixels.data, 0, 0);
   }, [pixels]);
-  if (!logoUrl) return <div className="brand-logo-box empty">{t('No logo yet')}</div>;
+  if (!logoUrl) return <div className="brand-logo-box empty">{t('Your company logo shows here')}</div>;
   if (!pixels)
     return (
       <div className="brand-logo-box">

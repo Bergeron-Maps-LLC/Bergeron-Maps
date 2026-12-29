@@ -1514,7 +1514,7 @@ button.nav-tab { background: none; border-left: 0; border-right: 0; font: inheri
 .brand-logo-box.picking canvas { cursor: crosshair; }
 .brand-pick-hint { margin: 0; color: var(--primary-ink); }
 .brand-icon-row, .brand-color-row, .brand-palette, .brand-color-fact { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.brand-icon { width: 40px; height: 40px; border-radius: var(--radius); object-fit: cover; border: 1px solid var(--border); }
+.brand-icon { width: 40px; height: 40px; border-radius: var(--radius); object-fit: contain; background: #fff; border: 1px solid var(--border); }
 .brand-icon.empty { display: inline-block; background: var(--hover); }
 .brand-swatch { width: 34px; height: 34px; border-radius: var(--radius); border: 1px solid var(--border-strong); flex: none; }
 .brand-swatch.small { width: 18px; height: 18px; }
@@ -1543,6 +1543,9 @@ button.nav-tab { background: none; border-left: 0; border-right: 0; font: inheri
 .brand-preview-row { display: flex; justify-content: space-between; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
 .brand-preview-row span { color: var(--muted); }
 .brand-preview-phone { width: 170px; flex: none; border: 6px solid var(--text); border-radius: 22px; overflow: hidden; background: var(--panel); display: flex; flex-direction: column; }
+.brand-preview-map { display: block; width: 100%; height: 190px; padding: 8px; box-sizing: border-box; background: var(--canvas); }
+.brand-preview-picked { fill: var(--primary); stroke: var(--primary-ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.brand-preview-map-name { color: inherit !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand-preview-lot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 10px; background: var(--canvas); }
 .brand-preview-lot span { height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid #1f2937; border-radius: 2px; background: #ffffff; color: #111827; font-size: var(--fs-xs); }
 .brand-preview-lot .picked { background: var(--primary); color: var(--on-primary); }

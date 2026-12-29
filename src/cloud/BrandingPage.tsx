@@ -5,6 +5,8 @@ import type { Branding } from '../model/branding';
 import { BrandingDialog } from './BrandingDialog';
 import { BrandingPreview } from './BrandingPreview';
 import { brandFileUrl } from './brandingStore';
+import type { MapRepository } from '../storage/repository';
+import { useBrandPreviewMap } from './useBrandPreviewMap';
 import { MapAddress } from './MapAddress';
 
 /**
@@ -16,6 +18,7 @@ export function BrandingPage({
   companyName,
   branding,
   onSaved,
+  repo,
   nav,
   account,
 }: {
@@ -23,17 +26,23 @@ export function BrandingPage({
   companyName: string;
   branding: Branding;
   onSaved: () => void;
+  /** The company's maps, so the preview shows its own site and live map. */
+  repo: MapRepository | null;
   nav?: ReactNode;
   account?: ReactNode;
 }) {
   const t = useTr();
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const own = useBrandPreviewMap(branding.enabled ? repo : null);
   const set = !!(branding.logoPath || branding.brandColor || branding.barColor || branding.displayName);
   const facts: [string, ReactNode][] = [
     [t('Company name shown'), branding.displayName || companyName],
-    [t('Logo'), branding.logoPath ? t('Uploaded') : t('Not set')],
-    [t('App icon'), branding.iconPath ? t('Uploaded') : branding.logoPath ? t('Uses your logo') : t('Not set')],
+    [t('Company logo'), branding.logoPath ? t('Uploaded') : t('Not set')],
+    [
+      t('Small logo (icon)'),
+      branding.iconPath ? t('Uploaded') : branding.logoPath ? t('Uses your logo') : t('Not set'),
+    ],
     [t('Brand color'), <ColorFact key="b" value={branding.brandColor} />],
     [t('Top bar color'), <ColorFact key="t" value={branding.barColor} />],
   ];
@@ -80,6 +89,7 @@ export function BrandingPage({
                 branding={branding}
                 logoUrl={brandFileUrl(branding.logoPath)}
                 iconUrl={brandFileUrl(branding.iconPath)}
+                own={own}
               />
             </section>
             <MapAddress companyId={companyId} branding={branding} onLive={onSaved} />
@@ -90,6 +100,7 @@ export function BrandingPage({
         <BrandingDialog
           companyId={companyId}
           initial={branding}
+          own={own}
           onClose={() => setOpen(false)}
           onSaved={() => {
             setOpen(false);
