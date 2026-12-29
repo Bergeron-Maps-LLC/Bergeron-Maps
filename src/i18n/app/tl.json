@@ -1812,7 +1812,7 @@
   "Turn off white-label?": "I-off ang white-label?",
   "Turn on white-label?": "I-on ang white-label?",
   "{company} goes back to the standard look. Their branding is kept in case it is turned on again.": "Babalik ang {company} sa karaniwang itsura. Itatabi ang kanilang branding kung sakaling i-on ito ulit.",
-  "Only turn this on once {company} has paid the white-label fee. Their account lead can then set up their logo and colors from Branding.": "I-on lang ito kapag nabayaran na ng {company} ang bayad sa white-label. Pagkatapos, maaaring i-set up ng kanilang account lead ang logo at mga kulay mula sa Branding.",
+  "Their account lead can then set up their logo and colors from Branding.": "Pagkatapos, maaaring i-set up ng kanilang account lead ang logo at mga kulay mula sa Branding.",
   "The payment page could not be opened.": "Hindi mabuksan ang page ng bayad.",
   "The invoice could not be sent.": "Hindi maipadala ang invoice.",
   "The invoice could not be sent. Check your connection.": "Hindi maipadala ang invoice. Tingnan ang iyong koneksyon.",

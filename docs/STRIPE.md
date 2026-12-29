@@ -58,7 +58,7 @@ came from (`lead_source`: ad campaign tags such as `utm_source`, the site that s
 page of the visit, kept in the browser for that visit only by `site/nav.js`). Both show in the order
 email and are saved on the company and in the `orders` table.
 
-Not built yet (on purpose, waiting on decisions): sales tax and white-label ($5,000).
+Not built yet (on purpose, waiting on decisions): sales tax. White-label branding comes with the product, so checkout never charges for it (Kegan, 2026-12-29).
 
 ## Repeat buyers and more locations
 

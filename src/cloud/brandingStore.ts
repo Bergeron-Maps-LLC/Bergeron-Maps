@@ -151,7 +151,7 @@ export async function saveBranding(companyId: string, b: Branding): Promise<stri
   return error ? friendly(error) : null;
 }
 
-/** Admins only: turns the paid white-label add-on on or off for a company. */
+/** Admins only: turns a company's branding on or off (on by default, migration 20261229030000). */
 export const setWhiteLabel = (companyId: string, on: boolean) =>
   supabase!.rpc('admin_set_white_label', { p_company: companyId, p_on: on });
 

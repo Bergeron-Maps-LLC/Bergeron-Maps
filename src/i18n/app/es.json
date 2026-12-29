@@ -1812,7 +1812,7 @@
   "Turn off white-label?": "¿Desactivar la marca blanca?",
   "Turn on white-label?": "¿Activar la marca blanca?",
   "{company} goes back to the standard look. Their branding is kept in case it is turned on again.": "{company} vuelve al aspecto estándar. Su marca se conserva por si se vuelve a activar.",
-  "Only turn this on once {company} has paid the white-label fee. Their account lead can then set up their logo and colors from Branding.": "Actívela solo cuando {company} haya pagado la tarifa de marca blanca. Su responsable de la cuenta podrá configurar el logotipo y los colores desde Marca.",
+  "Their account lead can then set up their logo and colors from Branding.": "Su responsable de la cuenta podrá configurar el logotipo y los colores desde Marca.",
   "The payment page could not be opened.": "No se pudo abrir la página de pago.",
   "The invoice could not be sent.": "No se pudo enviar la factura.",
   "The invoice could not be sent. Check your connection.": "No se pudo enviar la factura. Revise su conexión.",
