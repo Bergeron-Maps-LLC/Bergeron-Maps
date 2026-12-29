@@ -1,7 +1,7 @@
 import { T } from '../i18n/T';
 import { useTr } from '../i18n/appText';
 import { CompanySetupPage, useNeedsSetup } from './CompanySetupPage';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AdminPage,
   BrandingPage,
@@ -25,7 +25,7 @@ import { AccountMenu, recordCompanyUse } from './AccountMenu';
 import { LanguagePicker } from '../ui/LanguagePicker';
 import { setSupportCompany } from './SupportTicket';
 import { useBilling } from './billing';
-import { NO_BRANDING, useBranding } from './brandingStore';
+import { NO_BRANDING, useBranding, useDomainBrand } from './brandingStore';
 import { BrandScope } from './BrandScope';
 import { BillingPage } from './BillingPage';
 import { supabase } from './client';
@@ -166,6 +166,7 @@ export function OnlineApp() {
   // A white-label company's brand replaces ours for everyone in it (cloud/BrandScope.tsx). The
   // Branding page itself shows for the account lead once the add-on is turned on (cloud/BrandingPage.tsx).
   const branding = useBranding(membership?.companyId ?? null);
+  const domainBrand = useDomainBrand();
   const brandingOn = membership?.role === 'owner' && !siteParam && branding.branding.enabled;
   // Our own admin pages stay Bergeron Maps, whichever company an admin last opened.
   const ourPage = s.isAdmin && (parts[0] === 'admin' || parts[0] === 'support' || !membership);
@@ -186,34 +187,47 @@ export function OnlineApp() {
     return () => clearTimeout(t);
   }, [mayEdit, s.isAdmin]);
 
-  // The agreement can be read without signing in: the "I agree" screen links to it.
-  if (parts[0] === 'eula') return <EulaPage />;
-  if (handingOver || (!s.loading && !s.session)) return <SignInPage siteLink={!!linkKey} />;
-  if (s.loading || eula.state === 'checking' || (resolving && s.memberships.length))
-    return (
-      <div className="page-message">
-        <p>{t('Loading…')}</p>
-      </div>
-    );
-  // A failed lookup must not look like "you have no access".
-  if (s.error && !s.memberships.length)
-    return (
-      <div className="page-message" role="alert">
-        <p>{t('Your sites couldn’t be loaded. Check your connection and try again.')}</p>
-        <button className="btn" onClick={s.reload}>
-          {t('Try again')}
-        </button>
-      </div>
-    );
-  if (eula.state === 'new' || eula.state === 'changed')
-    return (
-      <EulaGate
-        state={eula.state}
-        companyId={membership?.companyId ?? null}
-        siteId={siteParam ?? null}
-        onAgreed={eula.agreed}
-      />
-    );
+  // On a company's own map address, its brand shows before anyone signs in (sign-in, agreement,
+  // loading); once signed in, the company they're in decides (Kegan, 2026-12-29).
+  const shownBranding = ourPage ? NO_BRANDING : branding.branding.enabled ? branding.branding : domainBrand.branding;
+  const shownName = branding.branding.enabled ? (membership?.companyName ?? '') : domainBrand.companyName;
+  const framed = (node: ReactNode) => (
+    <BrandScope branding={shownBranding} companyName={shownName}>
+      {node}
+    </BrandScope>
+  );
+  const gate = (() => {
+    // The agreement can be read without signing in: the "I agree" screen links to it.
+    if (parts[0] === 'eula') return <EulaPage />;
+    if (handingOver || (!s.loading && !s.session)) return <SignInPage siteLink={!!linkKey} />;
+    if (s.loading || eula.state === 'checking' || (resolving && s.memberships.length))
+      return (
+        <div className="page-message">
+          <p>{t('Loading…')}</p>
+        </div>
+      );
+    // A failed lookup must not look like "you have no access".
+    if (s.error && !s.memberships.length)
+      return (
+        <div className="page-message" role="alert">
+          <p>{t('Your sites couldn’t be loaded. Check your connection and try again.')}</p>
+          <button className="btn" onClick={s.reload}>
+            {t('Try again')}
+          </button>
+        </div>
+      );
+    if (eula.state === 'new' || eula.state === 'changed')
+      return (
+        <EulaGate
+          state={eula.state}
+          companyId={membership?.companyId ?? null}
+          siteId={siteParam ?? null}
+          onAgreed={eula.agreed}
+        />
+      );
+    return null;
+  })();
+  if (gate) return framed(gate);
   const switchCompany = (id: string, to = '/') => {
     recordCompanyUse(id);
     try {
@@ -407,10 +421,10 @@ export function OnlineApp() {
       />
     );
   })();
-  return (
-    <BrandScope branding={ourPage ? NO_BRANDING : branding.branding} companyName={membership?.companyName ?? ''}>
+  return framed(
+    <>
       {screen}
       {switcher}
-    </BrandScope>
+    </>,
   );
 }

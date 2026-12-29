@@ -5,6 +5,7 @@ import type { Branding } from '../model/branding';
 import { BrandingDialog } from './BrandingDialog';
 import { BrandingPreview } from './BrandingPreview';
 import { brandFileUrl } from './brandingStore';
+import { MapAddress } from './MapAddress';
 
 /**
  * Branding, for the account lead of a company that bought the white-label add-on: what is set
@@ -81,6 +82,7 @@ export function BrandingPage({
                 iconUrl={brandFileUrl(branding.iconPath)}
               />
             </section>
+            <MapAddress companyId={companyId} branding={branding} onLive={onSaved} />
           </div>
         )}
       </main>

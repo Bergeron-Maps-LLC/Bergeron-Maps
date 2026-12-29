@@ -8,8 +8,9 @@
   "assets": {
     "directory": "./_site",
     "binding": "ASSETS",
-    // Only these paths reach worker/index.js; everything else is served as a file directly.
-    "run_worker_first": ["/api/*"],
+    // Only these paths reach worker/index.js; the app's files are served directly. The marketing
+    // pages go through it so a company's own map address can't show them (worker/index.js).
+    "run_worker_first": ["/*", "!/app/*"],
     // Unknown addresses get the site's own "Page not found" page with a real 404 status.
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
@@ -39,6 +40,11 @@
   // Cloudflare dashboard on 2026-11-24). www is sent to the root by a Redirect Rule in the dashboard.
   "routes": [
     { "pattern": "bergeronmaps.com", "custom_domain": true },
-    { "pattern": "www.bergeronmaps.com", "custom_domain": true }
+    { "pattern": "www.bergeronmaps.com", "custom_domain": true },
+    // White-label companies' own map addresses (maps.companyname.com) reach the Worker through
+    // Cloudflare for SaaS custom hostnames, which need a route that matches every host in the zone
+    // (docs/HOSTING.md, "Company map addresses"). bergeronmaps.com itself still uses the custom
+    // domains above. DNS-only records (mail, the status page) aren't affected by routes.
+    { "pattern": "*/*", "zone_name": "bergeronmaps.com" }
   ]
 }

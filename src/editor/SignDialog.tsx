@@ -1,4 +1,5 @@
 import { useTr, tr } from '../i18n/appText';
+import { linkBase } from '../cloud/linkBase';
 import { useShownBrand } from '../ui/brandContext';
 import { useEffect, useMemo, useState } from 'react';
 import type { MapObject } from '../model/types';
@@ -42,7 +43,7 @@ export interface SignLink {
  * map, so a site with two live maps still opens the right one.
  */
 export async function signLink(repo: MapRepository, mapId: string, objectId: string, place: string): Promise<SignLink> {
-  const base = `${window.location.origin}${window.location.pathname}`;
+  const base = linkBase();
   const warnings: string[] = [];
   const [published, summary] = await Promise.all([
     repo.getPublishedMap(mapId).catch(() => null),

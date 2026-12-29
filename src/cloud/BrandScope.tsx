@@ -2,6 +2,7 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { brandVars, shownBrand, type Branding } from '../model/branding';
 import { BrandContext } from '../ui/brandContext';
 import { brandFileUrl } from './brandingStore';
+import { setLinkDomain } from './linkBase';
 
 /**
  * Shows a white-label company's brand in place of Bergeron Maps on everything inside it: the logo
@@ -60,6 +61,13 @@ export function BrandScope({
       });
     };
   }, [brand?.name, tabIcon, barColor]);
+
+  // Links and QR codes made here use the company's own address once it is live (cloud/linkBase.ts).
+  const liveDomain = branding.enabled && branding.domainLive ? branding.domain : null;
+  useEffect(() => {
+    setLinkDomain(liveDomain);
+    return () => setLinkDomain(null);
+  }, [liveDomain]);
 
   return <BrandContext.Provider value={brand}>{children}</BrandContext.Provider>;
 }

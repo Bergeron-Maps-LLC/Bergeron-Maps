@@ -1,4 +1,5 @@
 import { useTr, tr, msg } from '../i18n/appText';
+import { linkBase } from '../cloud/linkBase';
 import { appDate } from '../i18n/dates';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMotion, useMotionGroup } from '../ui/motion';
@@ -519,7 +520,7 @@ export function HomePage({
       {sharing && (
         <PublicLinkDialog
           map={sharing}
-          link={`${window.location.origin}${window.location.pathname}#/view/${sharing.siteSlug}/${sharing.id}`}
+          link={`${linkBase()}#/view/${sharing.siteSlug}/${sharing.id}`}
           onClose={() => setSharing(null)}
           onChange={async (on) => {
             let saved = true;

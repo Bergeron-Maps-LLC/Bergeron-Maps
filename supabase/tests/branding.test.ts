@@ -279,3 +279,65 @@ describe('branding on emails (migration 20261229010000)', () => {
     expect((await brands([w.outsider, w.staff])).rows).toEqual([]);
   });
 });
+
+describe('map addresses (migration 20261229020000)', () => {
+  const setDomain = (who: string, domain: string, company = w.company) =>
+    as(who, 'select public.admin_set_company_domain($1, $2)', [company, domain]);
+  const brandAt = (host: string) =>
+    as<{ display_name: string | null }>(null, 'select display_name from public.get_domain_brand($1)', [host]);
+
+  it('only an admin sets one, and only once white-label is on', async () => {
+    await expect(setDomain(w.staff, 'maps.company.test')).rejects.toThrow(/white-label on/);
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await expect(setDomain(w.lead, 'maps.company.test')).rejects.toThrow(/Only Bergeron Maps/);
+    await setDomain(w.staff, ' Maps.Company.test. ');
+    const [row] = await as<{ domain: string; domain_live: boolean }>(
+      w.employee,
+      'select domain, domain_live from company_branding where company_id = $1',
+      [w.company],
+    );
+    expect(row).toEqual({ domain: 'maps.company.test', domain_live: false });
+  });
+
+  it('refuses something that isn’t an address, our own domain, or another company’s address', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await expect(setDomain(w.staff, 'not an address')).rejects.toThrow(/web address/);
+    await expect(setDomain(w.staff, 'maps.bergeronmaps.com')).rejects.toThrow(/web address/);
+    await setDomain(w.staff, `maps${seq}.company.test`);
+    const [{ id: other }] = (
+      await db.query<{ id: string }>(`insert into companies (name) values ('Other') returning id`)
+    ).rows;
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [other]);
+    await expect(setDomain(w.staff, `maps${seq}.company.test`, other)).rejects.toThrow(/Another company/);
+  });
+
+  it('a new address starts over as not live', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await setDomain(w.staff, `a${seq}.company.test`);
+    await db.query('update company_branding set domain_live = true where company_id = $1', [w.company]);
+    await setDomain(w.staff, `a${seq}.company.test`);
+    expect(
+      (await db.query('select domain_live from company_branding where company_id = $1', [w.company])).rows[0],
+    ).toEqual({ domain_live: true });
+    await setDomain(w.staff, `b${seq}.company.test`);
+    expect(
+      (await db.query('select domain_live from company_branding where company_id = $1', [w.company])).rows[0],
+    ).toEqual({ domain_live: false });
+  });
+
+  it('visitors on the address see the brand, and nothing once white-label is off', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await save(w.lead, w.company);
+    await setDomain(w.staff, `c${seq}.company.test`);
+    expect(await brandAt(`C${seq}.company.test`)).toEqual([{ display_name: 'Company' }]);
+    await as(w.staff, 'select public.admin_set_white_label($1, false)', [w.company]);
+    expect(await brandAt(`c${seq}.company.test`)).toEqual([]);
+  });
+
+  it('nobody but our team can change the address or mark it live', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await expect(
+      as(w.lead, 'update company_branding set domain_live = true where company_id = $1', [w.company]),
+    ).rejects.toThrow();
+  });
+});
