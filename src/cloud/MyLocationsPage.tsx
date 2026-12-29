@@ -13,6 +13,7 @@ import { useTrainingProgress } from './trainingStore';
 import { friendly, supabase } from './client';
 import type { Role } from './session';
 import { withCounts } from './supabaseRepository';
+import { useBrandText } from '../ui/brandContext';
 
 interface Location {
   company_id: string;
@@ -72,6 +73,7 @@ export function MyLocationsPage({
   openOnlyMap?: boolean;
 }) {
   const t = useTr();
+  const brandText = useBrandText();
   const [locations, setLocations] = useState<Location[] | null>(null);
   const motion = useMotion();
   const [maps, setMaps] = useState<LiveMap[]>([]);
@@ -382,7 +384,11 @@ export function MyLocationsPage({
           }
         >
           <p>
-            {t('Your regional manager or Bergeron Maps will approve or deny it. Until then you keep view-only access.')}
+            {brandText(
+              t(
+                'Your regional manager or Bergeron Maps will approve or deny it. Until then you keep view-only access.',
+              ),
+            )}
           </p>
           <label className="stack">
             {t('Note (optional)')}

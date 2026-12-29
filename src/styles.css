@@ -835,14 +835,17 @@ button.brand { background: none; border: 0; padding: 0; color: inherit; cursor: 
 .add-person > label:first-child, .add-person > .error-text { grid-column: 1 / -1; }
 @media (max-width: 700px) { .add-person { grid-template-columns: 1fr; } .header-actions .btn { padding: 6px 8px; } }
 .site-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* The name side takes the free room, so the code and buttons stay on the right while a link or name is
+   edited; on a phone, where there isn't room for both, the buttons drop under the name. */
+.site-list li > .site-name { flex: 1 1 280px; }
 .site-review .warning-text { padding: 2px 6px; font-weight: 600; }
 .site-url { word-break: break-all; }
 .link-edit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.link-edit input { width: 200px; }
+.link-edit input { width: auto; flex: 1 1 120px; min-width: 0; max-width: 260px; }
 .link-edit .link-warning { flex-basis: 100%; }
 /* "Rename" beside a company or site name: a plain link, not part of the heading. */
 .rename-link { font-size: var(--fs-sm); font-weight: var(--fw-regular); margin-left: 8px; }
-.rename-form input { width: 260px; max-width: 100%; }
+.rename-form input { max-width: 260px; }
 /* All accounts: totals in the page head, then the companies list beside the chosen company or tool. */
 .admin .page-head { margin-top: 0; }
 /* All accounts: the companies table, with the chosen company or tool in a side panel beside it on wide
@@ -1059,7 +1062,7 @@ h1, h2, h3, h4, .trash-list strong, .site-meta { overflow-wrap: anywhere; }
 .setup-company { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; margin-top: 8px; }
 @media (max-width: 700px) { .setup-company { grid-template-columns: 1fr; } }
 .admin-contract { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.admin-contract .link-edit input { width: 110px; }
+.admin-contract .link-edit input { width: 110px; flex: none; }
 .admin-add-site { margin-top: 8px; flex-wrap: wrap; }
 .admin-danger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); }
 .share-link { display: flex; gap: 8px; }
@@ -1525,6 +1528,9 @@ button.nav-tab { background: none; border-left: 0; border-right: 0; font: inheri
 .brand-note { color: var(--warning); }
 .brand-preview-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .branding .billing-status { margin-bottom: 12px; }
+/* The facts card has no title, so its list starts without a rule above the first row. */
+.branding .billing-rows:first-child { border-top: 0; }
+.branding .billing-rows:first-child > div:first-child { padding-top: 0; }
 .branding-cols { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .brand-preview { display: flex; gap: 16px; align-items: flex-start; padding: 16px; border-radius: var(--radius); background: var(--hover-2); border: 1px solid var(--border); font-size: var(--fs-sm); }
 .brand-preview-app { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--panel); }

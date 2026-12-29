@@ -23,6 +23,7 @@ import { ACCESS_TEXT, mapAccess } from '../model/mapAccess';
 import { MapThumb } from './MapThumb';
 import { Icon } from '../ui/icons';
 import { AppHeader } from './AppHeader';
+import { useBrandText } from '../ui/brandContext';
 import { GettingStarted } from './GettingStarted';
 import { Welcome } from './Welcome';
 import { FIRST_SITE_NAME } from '../model/gettingStarted';
@@ -103,6 +104,7 @@ export function HomePage({
   company?: string;
 }) {
   const t = useTr();
+  const brandText = useBrandText();
   const [seen] = useState(() => lastSeen.get(repo));
   const [sites, setSites] = useState<string[]>(seen?.sites ?? []);
   const [maps, setMaps] = useState<MapSummary[] | null>(seen?.maps ?? null);
@@ -234,7 +236,7 @@ export function HomePage({
               <button
                 className="btn"
                 onClick={() => fileInput.current?.click()}
-                title={t('Open a map file downloaded from Bergeron Maps')}
+                title={brandText(t('Open a map file downloaded from Bergeron Maps'))}
                 data-testid="import-map"
               >
                 {t('Import map file')}

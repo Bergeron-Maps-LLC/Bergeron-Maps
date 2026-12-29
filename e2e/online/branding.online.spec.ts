@@ -132,6 +132,17 @@ test('everyone in a white-label company sees its logo, name and colors in place 
   await expect(page.locator('link[rel~="icon"]').first()).toHaveAttribute('href', new RegExp(LOGO_PATH));
 });
 
+test('product copy names the company too, not only the logo', async ({ page }) => {
+  const db = new MockSupabase(page);
+  brandedCompany(db);
+  await db.install(USERS.owner);
+  await page.goto('/');
+  await expect(page.getByTestId('import-map')).toHaveAttribute(
+    'title',
+    'Open a map file downloaded from Company Parking',
+  );
+});
+
 test('a company without white-label keeps Bergeron Maps', async ({ page }) => {
   const db = new MockSupabase(page);
   await db.install(USERS.siteManager);
