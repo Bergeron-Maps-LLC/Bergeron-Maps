@@ -213,10 +213,8 @@ export const zh: Messages = {
   },
 
   // End User License Agreement and maintenance notice
-  eulaTitle: '开始之前',
   eulaIntro: '请阅读《最终用户许可协议》。读完后选择“我同意”。',
   eulaChanged: '《最终用户许可协议》已更新。请阅读后选择“我同意”。',
-  eulaRead: '阅读协议',
   eulaEnglishOnly: '协议为英文版。',
   eulaAgree: '我同意',
   signOut: '退出登录',

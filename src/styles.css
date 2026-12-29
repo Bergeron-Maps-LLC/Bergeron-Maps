@@ -200,7 +200,13 @@ input[type='color'] { width: 44px; height: 30px; padding: 2px; border: 1px solid
 .maint-list li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
 .maint-list li > span { flex: 1; min-width: 0; }
 .warn-text { color: #8a5a00; margin: 0; font-size: var(--fs-sm); }
-.eula-read { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.signin.eula-signin { max-width: 640px; }
+/* The agreement's text on the I agree screen; I agree opens once it is scrolled to the end (EulaGate.tsx). */
+.eula-box { max-height: min(52vh, 480px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); font-size: var(--fs-sm); line-height: var(--lh-body); overflow-wrap: anywhere; }
+.eula-box:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.eula-box h3 { margin: 18px 0 6px; font-size: var(--fs-base); }
+.eula-box p { margin: 0 0 10px; }
+.eula-hint { font-size: var(--fs-sm); }
 .home > .app-nav { grid-area: nav; }
 .home > main { grid-area: main; min-width: 0; }
 .home-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--border); }

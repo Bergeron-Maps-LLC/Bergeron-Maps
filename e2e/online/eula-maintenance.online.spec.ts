@@ -16,15 +16,13 @@ test('a person who hasn’t agreed sees the agreement screen once, and the recor
   await page.goto('/');
   const gate = page.getByTestId('eula-gate');
   await expect(gate).toBeVisible();
-  await expect(gate.getByRole('heading', { name: 'Before you start' })).toBeVisible();
+  await expect(gate.getByRole('heading', { name: 'End User License Agreement' })).toBeVisible();
 
-  // The agreement opens in a new tab, readable on its own.
-  const [doc] = await Promise.all([page.waitForEvent('popup'), gate.getByTestId('eula-read').click()]);
-  await expect(doc.getByTestId('eula-page')).toBeVisible();
-  await expect(doc.getByRole('heading', { name: '1. Parties, acceptance, and scope' })).toBeVisible();
-  await expect(doc.getByText(/waiting for our attorney/)).toBeVisible();
-  await doc.close();
-
+  // Only the agreement itself, then I agree, which opens once it is scrolled to the end.
+  const text = gate.getByTestId('eula-text');
+  await expect(text.getByRole('heading', { name: '1. Parties, acceptance, and scope' })).toBeVisible();
+  await expect(gate.getByTestId('eula-agree')).toBeDisabled();
+  await text.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await gate.getByTestId('eula-agree').click();
   await expect(gate).toBeHidden();
   await expect(page.getByRole('heading', { name: /sites/ })).toBeVisible();
@@ -50,8 +48,7 @@ test('the agreement screen speaks the reader’s language and says the agreement
   await sb.install(USERS.employee);
   await page.goto('/?lang=es');
   const gate = page.getByTestId('eula-gate');
-  await expect(gate.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
-  await expect(gate.getByText('El acuerdo está en inglés.')).toBeVisible();
+  await expect(gate.getByText(/El acuerdo está en inglés\./)).toBeVisible();
   await expect(gate.getByTestId('eula-agree')).toHaveText('Acepto');
 });
 

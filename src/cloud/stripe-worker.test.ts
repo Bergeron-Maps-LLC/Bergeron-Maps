@@ -123,19 +123,18 @@ describe('POST /api/checkout', () => {
       { agreedToTerms: 'yes' },
       { agreedTo: [] },
       { agreedTo: 'msa' },
-      { agreedTo: ['msa', 'dpa', 'sla', 'aup', 'eula', 'privacy'] },
-      { agreedTo: ['msa', 'dpa', 'sla', 'aup', 'eula', 'privacy', 'terms', 'extra'] },
+      { agreedTo: ['msa', 'dpa'] },
+      { agreedTo: ['msa', 'dpa', 'sla', 'aup'] },
     ])
       expect((await checkout(post({ ...buyer, ...bad }), env, send)).status).toBe(400);
     expect(send).not.toHaveBeenCalled();
   });
   it('records every document the buyer ticked on the Agreements step, with its version', async () => {
     const send = stripeOk();
-    const agreedTo = ['terms', 'privacy', 'eula', 'aup', 'sla', 'dpa', 'msa'];
+    const agreedTo = ['sla', 'dpa', 'msa'];
     expect((await checkout(post({ ...buyer, agreedTo }), env, send)).status).toBe(200);
     const form = new URLSearchParams(String(checkoutCall(send)[1].body));
-    const line =
-      'msa msa-2026-12-28-draft, dpa msa-2026-12-28-draft, sla msa-2026-12-28-draft, aup msa-2026-12-28-draft, eula 2026-12-07, privacy 2026-12-28, terms 2026-12-08-draft';
+    const line = 'msa msa-2026-12-28-draft, dpa msa-2026-12-28-draft, sla msa-2026-12-28-draft';
     expect(form.get('metadata[agreements]')).toBe(line);
     expect(form.get('subscription_data[metadata][agreements]')).toBe(line);
     expect(form.get('metadata[terms_accepted]')).toBe('each document ticked on the purchase page');

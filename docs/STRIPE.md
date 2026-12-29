@@ -10,11 +10,10 @@ tests in `src/cloud/stripe-worker.test.ts` and `src/cloud/accounts-worker.test.t
 
 1. On the purchase page, `/get-your-map/` (`site/get-your-map/`), the buyer picks the number of
    locations (1 to 20; more goes through a conversation with Alex) and a 6 or 12 month term (same
-   price), then fills in company, name and email. On the Agreements step the buyer opens each document
-   inside the page (Customer Agreement, its Exhibits C, B and D as the DPA, SLA and AUP, the EULA, the
-   Privacy Policy and the Terms of Use), scrolls to its end, and only then can tick it. The texts are
-   `site/get-your-map/agreements.json`, built from the legal pages by `scripts/site-agreements.ts`
-   (`npm run build:site`; a test fails if it is out of date). The page posts that to `POST /api/checkout` with
+   price), then fills in company, name and email. On the Agreements step the buyer opens the Customer
+   Agreement (MSA), its Exhibit C (DPA) and its Exhibit B (SLA) inside the page, scrolls each to its end,
+   and only then can tick it. The texts are `site/get-your-map/agreements.json`, built from the agreement
+   page by `scripts/site-agreements.ts` (`npm run build:site`; a test fails if it is out of date). The page posts that to `POST /api/checkout` with
    `term` and `returnPath: '/get-your-map/'`, and Stripe sends the buyer back there with
    `?checkout=done` or `?checkout=canceled`. Every "Get your map now" button on the site links here,
    and "Request a quote" opens it with `?quote=1`, which emails the quote to the buyer and to us
@@ -58,7 +57,7 @@ came from (`lead_source`: ad campaign tags such as `utm_source`, the site that s
 page of the visit, kept in the browser for that visit only by `site/nav.js`). Both show in the order
 email and are saved on the company and in the `orders` table.
 
-Not built yet (on purpose, waiting on decisions): sales tax and white-label ($5,000).
+Not built yet (on purpose, waiting on decisions): sales tax. White-label branding comes with the product, so checkout never charges for it (Kegan, 2026-12-29).
 
 ## Repeat buyers and more locations
 
@@ -232,10 +231,10 @@ Never paste keys in chat. They go straight from Stripe into Cloudflare.
   Use for website visitors and map viewers). Both are drafts until the attorney signs off. The purchase page
   asks for an "I agree" tick, with the price, the fixed term and the automatic renewal shown, before it opens
   Stripe (the attorney's rule), and `/api/checkout` refuses an order without it. Each order carries `terms_version` in its metadata (`TERMS_VERSION` in
-  `worker/orders.js`): change it whenever the terms page changes. Purchase page orders also send `agreedTo`, every
-  document ticked on the Agreements step; `/api/checkout` refuses one that misses any and saves them with their
-  versions in `agreements` metadata (`AGREEMENTS` in `worker/orders.js`: change a version with its document). The
-  welcome and new-location emails link to the same documents (`AGREEMENT_LINKS` in `worker/emailParts.js`). Optionally also set the
+  `worker/orders.js`): change it whenever the terms page changes. Purchase page orders also send `agreedTo`
+  (msa, dpa, sla); `/api/checkout` refuses one that misses any and saves them with their versions in `agreements`
+  metadata (`AGREEMENTS` in `worker/orders.js`). The Billing page and the welcome and new-location emails link to the
+  same three (`src/legal/agreementLinks.ts`). Optionally also set the
   `STRIPE_TERMS` secret to `required` and add the agreement link (`https://bergeronmaps.com/customer-agreement/`) in
   Stripe → Settings → Business → Public details, so Stripe's page shows a second box.
 - The terms say the term is fixed and renews automatically, so in Stripe → Settings → Billing →

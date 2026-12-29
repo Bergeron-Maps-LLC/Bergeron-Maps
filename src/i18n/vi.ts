@@ -197,10 +197,8 @@ export const vi: Messages = {
   },
 
   // End User License Agreement and maintenance notice
-  eulaTitle: 'Trước khi bắt đầu',
   eulaIntro: 'Vui lòng đọc Thỏa thuận cấp phép người dùng cuối. Chọn Tôi đồng ý khi đọc xong.',
   eulaChanged: 'Thỏa thuận cấp phép người dùng cuối đã thay đổi. Vui lòng đọc và chọn Tôi đồng ý khi đọc xong.',
-  eulaRead: 'Đọc thỏa thuận',
   eulaEnglishOnly: 'Thỏa thuận bằng tiếng Anh.',
   eulaAgree: 'Tôi đồng ý',
   signOut: 'Đăng xuất',

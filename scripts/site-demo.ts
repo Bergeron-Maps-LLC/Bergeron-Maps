@@ -217,6 +217,27 @@ const hb = (() => {
 const pad = 46;
 const vb = `${r2(hb.x - pad)} ${r2(hb.y - pad - 40)} ${r2(hb.w + pad * 2)} ${r2(hb.h + pad * 2 + 70)}`;
 
+/** Name shown under a blueprint box: "EV charger 2" reads as "EV charger". */
+const noteName = (o: MapObject) => (o.kind === 'asset' ? (o.name ?? '') : '').replace(/ \d+$/, '');
+// Boxes side by side with the same name (the two EV chargers) share one label centred under the
+// pair; one label each would run into each other. Maps each object id to its label's x offset,
+// or null when a neighbour already carries the label.
+const noteX = new Map<string, number | null>();
+for (const o of hf.objects) {
+  if (o.kind !== 'asset' || o.assetKey === 'road' || noteX.has(o.id)) continue;
+  const pair = hf.objects.filter(
+    (n) =>
+      n.kind === 'asset' &&
+      n.rotation === 0 &&
+      o.rotation === 0 &&
+      noteName(n) === noteName(o) &&
+      Math.abs(n.y - o.y) < 1 &&
+      Math.abs(n.x - o.x) < 2 * o.width + 30,
+  );
+  const mid = pair.reduce((sum, n) => sum + n.x, 0) / pair.length;
+  pair.forEach((n, i) => noteX.set(n.id, i === 0 ? mid - n.x : null));
+}
+
 /** Blueprint version of each object: outlines, centre lines, and labels in drafting type. */
 function lineSvg(o: MapObject): string {
   const t = `translate(${r2(o.x)} ${r2(o.y)}) rotate(${o.rotation})`;
@@ -229,11 +250,15 @@ function lineSvg(o: MapObject): string {
   if (o.assetKey === 'road') {
     return `<g transform="${t}"><path d="M${r2(-w / 2)} ${r2(-h / 2)}H${r2(w / 2)}M${r2(-w / 2)} ${r2(h / 2)}H${r2(w / 2)}" stroke-width=".8" opacity=".5"/><path class="bp-aisle" d="M${r2(-w / 2 + 10)} 0H${r2(w / 2 - 10)}"/></g>`;
   }
-  const name = (o.name ?? '').replace(/ \d+$/, '');
+  const dx = noteX.get(o.id) ?? 0;
+  const note =
+    noteX.get(o.id) === null
+      ? ''
+      : `<text class="bp-note"${dx ? ` x="${r2(dx)}"` : ''} y="${r2(h / 2 + 13)}">${esc(noteName(o))}</text>`;
   return (
     `<g transform="${t}"><rect class="bp-box" x="${r2(-w / 2)}" y="${r2(-h / 2)}" width="${w}" height="${h}"/>` +
     `<path d="M${r2(-w / 2)} ${r2(-h / 2)}L${r2(w / 2)} ${r2(h / 2)}" stroke-width=".5" opacity=".45"/>` +
-    `<text class="bp-note" y="${r2(h / 2 + 13)}">${esc(name)}</text></g>`
+    `${note}</g>`
   );
 }
 const hByLayer = hf.layers.flatMap((l) => hf.objects.filter((o) => o.layerId === l.id));

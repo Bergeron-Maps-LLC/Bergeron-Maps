@@ -30,7 +30,7 @@ export function workspaceSections({
   setupDue: boolean;
   /** The account lead of a company opened by an order, once live payments are on (worker/billing.js). */
   billing?: boolean;
-  /** The account lead of a company with the white-label add-on turned on (cloud/BrandingPage.tsx). */
+  /** The account lead, while the company's branding is on (it is by default; cloud/BrandingPage.tsx). */
   branding?: boolean;
   isAdmin: boolean;
 }): Section[] {
