@@ -238,36 +238,11 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 [tabindex="-1"]:focus { outline: none; }
 .foot a + a { margin-left: 16px; }
 .hint a { color: inherit; text-decoration: underline; }
+/* The "I agree" box before payment (the attorney's rule: an affirmative tick). */
+.agree { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 8px; font-size: var(--fs-sm); line-height: 1.5; cursor: pointer; }
+.agree input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--ink); }
+.agree input[aria-invalid="true"] { outline: 2px solid #b42318; outline-offset: 2px; }
+.agree a { color: inherit; text-decoration: underline; }
 
 /* Spam trap in the quote form: hidden from people, bots fill it in. */
 .hp-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-/* The agreements step: one row per document. "Read" opens the text in a scroll box under the row; its tick
-   box opens once the buyer has scrolled to the end (page.js). */
-.agreements { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.agreements > li { border-bottom: 1px solid var(--line); }
-.doc-head { display: flex; gap: 12px; align-items: center; padding: 14px 0; }
-.doc-state { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 50%; color: transparent; }
-.agreements > li.agreed .doc-state { background: var(--ink); border-color: var(--ink); color: #fff; }
-.doc-name { flex: 1; min-width: 0; font-size: var(--fs-sm); line-height: 1.5; }
-.doc-name b { display: block; font-weight: 600; color: var(--fg); }
-.doc-name span { color: var(--muted); }
-.doc-open { flex: none; min-width: 96px; }
-.doc-body { display: grid; gap: 12px; padding: 0 0 16px; }
-.doc-text { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: var(--fs-sm); line-height: 1.6; color: var(--fg); overflow-wrap: anywhere; }
-.doc-text:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.doc-text h2 { margin: 20px 0 8px; font-size: var(--fs-base, 16px); font-weight: 700; }
-.doc-text h2:first-child { margin-top: 0; }
-.doc-text h3 { margin: 16px 0 6px; font-size: var(--fs-sm); font-weight: 600; }
-.doc-text p, .doc-text ul, .doc-text ol { margin: 0 0 10px; }
-.doc-text ul, .doc-text ol { padding-left: 20px; }
-.doc-text ul { list-style: disc; }
-.doc-text ol { list-style: decimal; }
-.doc-text li { margin: 4px 0; }
-.doc-text table { border-collapse: collapse; margin: 8px 0 12px; }
-.doc-text th, .doc-text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-.doc-agree { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); line-height: 1.5; font-weight: 600; cursor: pointer; }
-.doc-agree input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--ink); }
-.doc-agree:has(input:disabled) { color: var(--muted); cursor: default; }
-.doc-note { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; font-size: var(--fs-sm); color: var(--muted); }
-.doc-note a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 560px) { .doc-text { max-height: 55vh; padding: 14px; } .doc-open { min-width: 0; } }

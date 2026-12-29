@@ -132,6 +132,7 @@
   "Change card or see invoices": "更換信用卡或查看發票",
   "Opens Stripe, our payment company, where you can also download receipts. To end your plan, contact support.": "開啟我們的付款公司 Stripe，您也可以在那裡下載收據。如需結束您的服務方案，請聯絡客服。",
   "Questions about a payment? Call {phone} or email {email}.": "對付款有疑問？請致電 {phone} 或寄電子郵件至 {email}。",
+  "Your agreements: {msa}, {dpa} and {sla}.": "您的協議：{msa}、{dpa} 和 {sla}。",
   "Another site already uses one of these names. Try adding the city.": "另一個場地已在使用其中一個名稱。請試著加上城市名。",
   "Set up your company": "設立您的公司",
   "Name your company and each location you bought. Addresses are set once, so check them. You can add or rename sites later on Sites & people.": "為您的公司和購買的每個地點命名。地址只設定一次，請仔細核對。之後可以在「場地和人員」中新增場地或重新命名。",

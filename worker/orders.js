@@ -11,36 +11,6 @@ export const MONTHLY_STARTS_AFTER_DAYS = 30;
 // by version. Saved on the Stripe order so we can show which version each customer accepted; change it
 // whenever that page changes.
 export const TERMS_VERSION = 'msa-2026-12-28-draft';
-/**
- * The documents the buyer ticks one by one on the purchase page's Agreements step
- * (site/get-your-map/index.html, the agreement boxes use these keys), with the version each was at.
- * The DPA, SLA and AUP are Exhibits C, B and D of the Customer Agreement, so they share its version.
- * Change a version whenever that document's text changes.
- */
-export const AGREEMENTS = {
-  msa: TERMS_VERSION,
-  dpa: TERMS_VERSION,
-  sla: TERMS_VERSION,
-  aup: TERMS_VERSION,
-  // The EULA screen in the app (EULA_VERSION in src/model/eula.ts).
-  eula: '2026-12-07',
-  // site/src/legal/privacy.html, by its effective date (LEGAL_PAGES in scripts/site-pages.mjs).
-  privacy: '2026-12-28',
-  // site/src/legal/terms.html, by the day it last changed (still a draft).
-  terms: '2026-12-08-draft',
-};
-
-/**
- * The buyer's ticks from the Agreements step, as one line for the Stripe order ("msa msa-2026-12-28-draft,
- * eula 2026-12-07, ..."), or null when any document is missing or a key is not one of ours.
- */
-export function readAgreements(value) {
-  if (!Array.isArray(value)) return null;
-  const keys = new Set(value.map((k) => String(k)));
-  const all = Object.keys(AGREEMENTS);
-  if (keys.size !== all.length || !all.every((k) => keys.has(k))) return null;
-  return all.map((k) => `${k} ${AGREEMENTS[k]}`).join(', ');
-}
 // Bigger orders go through a conversation first (the assisted path in the sales plan).
 export const MAX_LOCATIONS = 20;
 // Tags these Checkout pages in the Stripe Dashboard so this flow can be told apart from others.
