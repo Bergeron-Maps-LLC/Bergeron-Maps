@@ -686,10 +686,10 @@ label.check { flex-direction: row !important; align-items: center; gap: 8px; fon
 .sites { display: flex; flex-direction: column; }
 .site { background: transparent; padding: 20px 0 28px; border-top: 1px solid var(--border); }
 .site:first-child { border-top: 0; padding-top: 4px; }
-.site-head { display: flex; align-items: baseline; justify-content: flex-start; gap: 4px 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.site-head { display: flex; align-items: center; justify-content: flex-start; gap: 4px 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .site-head h3 { font-size: var(--fs-xl); line-height: var(--lh-tight); margin: 0; }
 .site-meta { color: var(--muted); font-size: var(--fs-md); }
-.site-head .btn { margin-left: auto; align-self: center; }
+.site-head .btn { margin-left: auto; }
 .pub-pill { align-self: flex-start; font-size: var(--fs-xs); font-weight: var(--fw-bold); padding: 2px 8px; border-radius: 3px; margin-bottom: 4px; }
 .pub-pill.draft { background: var(--hover-2); color: var(--muted); }
 .pub-pill.changes { background: #fef3c7; color: #92400e; }
@@ -769,7 +769,7 @@ button.brand { background: none; border: 0; padding: 0; color: inherit; cursor: 
 /* Small "Company" / "Site" labels so similar names are easy to tell apart. */
 .kind-tag { display: inline-block; font-family: var(--font); font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1.4;
   color: var(--muted); border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 5px; vertical-align: 0.2em; white-space: nowrap; }
-.site-head > .kind-tag { align-self: center; margin-right: -4px; }
+.site-head > .kind-tag { margin-right: -4px; }
 .loc-page-head { flex-direction: column; align-items: flex-start; gap: 6px; }
 .loc-page-head p { margin: 0; max-width: 60ch; line-height: 1.45; }
 .menu-group { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 4px; display: flex; flex-direction: column; gap: 2px; }
@@ -806,10 +806,9 @@ button.brand { background: none; border: 0; padding: 0; color: inherit; cursor: 
 .code-input { font-size: var(--fs-2xl) !important; letter-spacing: 0.3em; text-transform: uppercase; }
 .ok-text { color: #166534; background: #dcfce7; padding: 8px 12px; border-radius: 6px; }
 .team { text-align: left; display: flex; flex-direction: column; gap: 16px; }
-/* Sites and people: sites on the left, giving access and the people list on the right, once there's room. */
-.team-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.team-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-@media (min-width: 1280px) { .team-cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .team-col .add-person { grid-template-columns: 1fr 1fr; } .team-col .add-person > .btn, .team-col .add-person > label:first-child { grid-column: 1 / -1; } }
+/* A card's title with its one action on the right (Sites: Add site, People: Give access), centred on one line. */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.panel-card .card-head h3 { margin: 0; }
 .back-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; }
 .panel-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
 .panel-card h3 { margin: 0 0 6px; }
@@ -819,7 +818,8 @@ button.brand { background: none; border: 0; padding: 0; color: inherit; cursor: 
 .site-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 /* Same height as the small buttons beside it, and the same width for every code, so the row's buttons line up. */
 .code-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 8ch; padding: 4px 8px; border: 1px solid transparent; border-radius: var(--radius); line-height: 1.2; font-size: var(--fs-md); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; background: var(--hover-2); }
-.add-person { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr auto; gap: 10px; align-items: end; }
+.add-person { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.add-person > label:first-child, .add-person > .error-text { grid-column: 1 / -1; }
 @media (max-width: 700px) { .add-person { grid-template-columns: 1fr; } .header-actions .btn { padding: 6px 8px; } }
 .site-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .site-review .warning-text { padding: 2px 6px; font-weight: 600; }
@@ -1208,7 +1208,7 @@ h1, h2, h3, h4, .trash-list strong, .site-meta { overflow-wrap: anywhere; }
 
 /* Tables (People on Sites and people): filters above, a plain grid of rows, actions at the end. */
 .table-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
-.table-filters select { min-width: 0; }
+.table-filters select { min-width: 0; padding-top: 5px; padding-bottom: 5px; font-size: var(--fs-md); }
 .table-filters .muted { margin-left: auto; }
 .data-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
 .data-table th { text-align: left; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }

@@ -51,6 +51,7 @@ test('the last site’s More menu on Sites and people draws above the Add site b
   const sb = new MockSupabase(page);
   await sb.install(USERS.owner);
   await page.goto('/#/team');
+  await page.getByTestId('add-site').click();
   await page.getByTestId('more-site-Second Site').click();
   const edit = page.getByTestId('edit-link-Second Site');
   const onTop = await edit.evaluate((e) => {

@@ -354,7 +354,7 @@
   "Search sites and people": "Chèche sit ak moun",
   "Invite message copied.": "Mesaj envitasyon an kopye.",
   "Copy invite message": "Kopye mesaj envitasyon an",
-  "Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.": "Voye lyen sit la bay manadjè yo. Li mache sèlman pou imèl ou ajoute anba a. Anplwaye yo antre nan yon sèl sit ak kòd li e yo ka wè sèlman kat ki pibliye. Yon sit jwenn yon lyen piblik (san koneksyon) depi youn nan kat ki an liy li yo vin piblik nan paj Kat yo.",
+  "Send managers their site link. Employees join with the site’s code.": "Voye lyen sit la bay manadjè yo. Anplwaye yo antre ak kòd sit la.",
   "No site matches “{search}”.": "Pa gen sit ki koresponn ak “{search}”.",
   "Site renamed to {name}. Its link and join code stay the same.": "Non sit la chanje pou {name}. Lyen li ak kòd pou antre a rete menm.",
   "Link name": "Non lyen an",
