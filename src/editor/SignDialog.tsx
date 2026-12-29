@@ -1,4 +1,5 @@
 import { useTr, tr } from '../i18n/appText';
+import { useShownBrand } from '../ui/brandContext';
 import { useEffect, useMemo, useState } from 'react';
 import type { MapObject } from '../model/types';
 import { qrSvg } from '../model/qr';
@@ -6,7 +7,15 @@ import type { MapRepository } from '../storage/repository';
 import { markSignPrinted } from '../model/gettingStarted';
 import { Dialog } from '../ui/Dialog';
 import { objectDisplayName } from './CanvasStage';
-import { pinnedPicture, printSigns, qrInches, scanFeet, SIGN_SIZES, type SignSize } from '../render/qrSign';
+import {
+  pinnedPicture,
+  printSigns,
+  signBrandOf,
+  qrInches,
+  scanFeet,
+  SIGN_SIZES,
+  type SignSize,
+} from '../render/qrSign';
 import { signNeedsSignIn, signUrl } from '../model/signSpots';
 import { currentFloor, useEditor } from './store';
 import { floorImage } from './view';
@@ -79,6 +88,7 @@ export function SignDialog({
   onClose: () => void;
 }) {
   const t = useTr();
+  const brand = useShownBrand();
   const doc = useEditor((s) => s.doc)!;
   const floor = useEditor((s) => currentFloor(s))!;
   const obj = floor.objects.find((o) => o.id === objectId) as MapObject | undefined;
@@ -132,6 +142,7 @@ export function SignDialog({
             size,
             mapPicture,
             signIn: link.signIn,
+            brand: signBrandOf(brand),
           },
         ],
         lang,

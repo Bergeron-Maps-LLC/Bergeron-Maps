@@ -1,4 +1,5 @@
 import { useTr } from '../i18n/appText';
+import { useBrandText } from '../ui/brandContext';
 import { useState } from 'react';
 import { courseLessons, courseMinutes, lessonLink } from '../model/lessons';
 
@@ -13,6 +14,7 @@ const HIDDEN_KEY = 'bm-welcome-hidden';
  */
 export function Welcome({ hasMaps, onBuild }: { hasMaps: boolean; onBuild: () => void }) {
   const t = useTr();
+  const brandText = useBrandText();
   const [hidden, setHidden] = useState(() => {
     try {
       return localStorage.getItem(HIDDEN_KEY) === '1';
@@ -32,7 +34,7 @@ export function Welcome({ hasMaps, onBuild }: { hasMaps: boolean; onBuild: () =>
   return (
     <section className="welcome" aria-labelledby="welcome-title" data-testid="welcome">
       <div className="gs-head">
-        <h3 id="welcome-title">{t('Welcome to Bergeron Maps')}</h3>
+        <h3 id="welcome-title">{brandText(t('Welcome to Bergeron Maps'))}</h3>
         <button className="link small" onClick={hide}>
           {t('Hide')}
         </button>

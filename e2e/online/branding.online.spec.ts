@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { COMPANY, MockSupabase, USERS } from './mock-supabase';
+import { createQuickLot } from '../../src/model/quickLot';
+import { COMPANY, MockSupabase, SITE_A, USERS } from './mock-supabase';
 
 /**
- * White-label branding, step 1 (migration 20261208010000): the account lead of a company with the
- * add-on sets name, logo and colors in the branding window, picks a color from the logo, and sees
- * the live preview change. Everyone else never sees Branding.
+ * White-label branding (migrations 20261208010000, 20261229000000): the account lead of a company
+ * with the add-on sets name, logo and colors in the branding window, picks a color from the logo,
+ * and sees the live preview change. Everyone else never sees Branding. Then the brand replaces
+ * Bergeron Maps for everyone in the company and for visitors on its public links.
  */
 const LOGO = 'e2e/fixtures/brand-logo.png';
 
@@ -100,4 +103,72 @@ test('opening #/branding directly waits for the branding instead of flashing the
   await expect(page.getByText('Loading…')).toBeVisible();
   release();
   await expect(page.getByTestId('branding-page')).toBeVisible();
+});
+
+const LOGO_PATH = `${COMPANY.id}/logo-${'a'.repeat(64)}.png`;
+function brandedCompany(db: MockSupabase) {
+  db.branding.set(COMPANY.id, {
+    enabled: true,
+    display_name: 'Company Parking',
+    logo_path: LOGO_PATH,
+    brand_color: '#0f766e',
+    bar_color: '#134e4a',
+  });
+  db.brandFiles.set(LOGO_PATH, { type: 'image/png', body: readFileSync(LOGO) });
+}
+
+test('everyone in a white-label company sees its logo, name and colors in place of ours', async ({ page }) => {
+  const db = new MockSupabase(page);
+  brandedCompany(db);
+  await db.install(USERS.siteManager);
+  await page.goto('/');
+  const logo = page.locator('.home-header .brand img.brand-custom-logo');
+  await expect(logo).toHaveAttribute('alt', 'Company Parking');
+  await expect(logo).toHaveJSProperty('complete', true);
+  await expect(page.locator('.home-header .brand-mark')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveCSS('--chrome', '#134e4a');
+  await expect(page.locator('html')).toHaveCSS('--primary', '#0f766e');
+  await expect(page).toHaveTitle('Company Parking');
+  await expect(page.locator('link[rel~="icon"]').first()).toHaveAttribute('href', new RegExp(LOGO_PATH));
+});
+
+test('a company without white-label keeps Bergeron Maps', async ({ page }) => {
+  const db = new MockSupabase(page);
+  await db.install(USERS.siteManager);
+  await page.goto('/');
+  await expect(page.locator('.home-header .brand-mark')).toBeVisible();
+  await expect(page.locator('.brand-custom-logo')).toHaveCount(0);
+  await expect(page).toHaveTitle('Bergeron Maps');
+});
+
+test('our admin pages stay Bergeron Maps', async ({ page }) => {
+  const db = new MockSupabase(page);
+  brandedCompany(db);
+  await db.install(USERS.admin);
+  await page.goto('/#/admin');
+  await expect(page.getByTestId(`admin-pick-${COMPANY.name}`)).toBeVisible();
+  await expect(page.locator('.home-header .brand-mark')).toBeVisible();
+  await expect(page.locator('.brand-custom-logo')).toHaveCount(0);
+});
+
+test('visitors on a public link see the company’s logo and colors', async ({ page }) => {
+  const db = new MockSupabase(page);
+  brandedCompany(db);
+  const mapId = 'a0000000-0000-4000-8000-0000000000bb';
+  db.maps.push({
+    id: mapId,
+    company_id: COMPANY.id,
+    facility_id: SITE_A.id,
+    name: 'Visitor lot',
+    draft: createQuickLot('Visitor lot', { floors: 1, rows: 2, spacesPerRow: 6, accessible: 0 }) as never,
+    revision: 1,
+    slot: 1,
+  });
+  db.published.set(mapId, { isPublic: true });
+  await db.install();
+  await page.goto(`/#/view/${SITE_A.slug}/${mapId}`);
+  await expect(page.getByTestId('viewer-facility')).toHaveText('Visitor lot');
+  await expect(page.getByTestId('viewer-brand')).toHaveAttribute('alt', 'Company Parking');
+  await expect(page.locator('html')).toHaveCSS('--primary', '#0f766e');
+  await expect(page).toHaveTitle('Company Parking');
 });

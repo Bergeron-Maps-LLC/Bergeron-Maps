@@ -6,6 +6,7 @@ import { MAP_FONT } from '../theme';
 import monogram from '../assets/brand/monogram.svg?raw';
 import wordmark from '../assets/brand/wordmark.svg?raw';
 import type { FloorImage } from '../editor/view';
+import type { ShownBrand } from '../model/branding';
 
 /**
  * Printed "You are here" signs: a QR code that opens the map on the sign's floor with
@@ -38,6 +39,7 @@ export const qrInches = (size: SignSize, withMap: boolean) => QR_IN[size][withMa
 /** About how far away, in feet, the code still reads: 8 times its width, to the half foot. */
 export const scanFeet = (qrIn: number) => Math.max(1, Math.round((qrIn * 8) / 6) / 2);
 
+const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** Usable page area in inches, inside the margins. */
 const PAGE_IN: Record<SignSize, { w: number; h: number; margin: number }> = {
   card: { w: 4, h: 6, margin: 0.3 },
@@ -59,6 +61,17 @@ export const BERGERON_SIGN_BRAND: SignBrand = {
   logo: `<span class="mark">${monogram}</span><span class="word">${wordmark}</span>`,
 };
 
+/** A white-label company's logo at the foot of its signs (its name when it saved no logo); ours otherwise. */
+export const signBrandOf = (b: ShownBrand | null): SignBrand =>
+  !b
+    ? BERGERON_SIGN_BRAND
+    : {
+        name: b.name,
+        logo: b.logoUrl
+          ? `<img class="custom" src="${esc(b.logoUrl)}" alt="">`
+          : `<span class="name">${esc(b.name)}</span>`,
+      };
+
 export interface SignContent {
   url: string;
   /** What the sign is at, e.g. "Elevator 1". */
@@ -75,8 +88,6 @@ export interface SignContent {
   signIn?: boolean;
   brand?: SignBrand;
 }
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
 /**
  * One sign fills one page. Black on white with a single type face, so it prints on any office
@@ -112,7 +123,9 @@ export function signStyles(size: SignSize): string {
     .logo { display: flex; align-items: center; gap: ${pt(8)}; color: #000; }
     .logo svg { display: block; height: 100%; width: auto; }
     .logo .mark { display: block; height: ${pt(14)}; }
-    .logo .word { display: block; height: ${pt(8)}; }`;
+    .logo .word { display: block; height: ${pt(8)}; }
+    .logo .custom { display: block; height: ${pt(22)}; width: auto; max-width: ${size === 'card' ? 1.6 : 3}in; object-fit: contain; }
+    .logo .name { font-size: ${pt(12)}; font-weight: 700; }`;
 }
 
 /** Words on a sign, in the language picked for it. */

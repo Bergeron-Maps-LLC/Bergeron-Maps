@@ -1,7 +1,8 @@
 import { useTr } from '../i18n/appText';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate } from '../router';
-import { BrandMark, BrandWordmark } from '../ui/Brand';
+import { BrandLockup } from '../ui/Brand';
+import { useShownBrand } from '../ui/brandContext';
 import { HelpHost } from '../ui/Help';
 import { Icon } from '../ui/icons';
 import { useDismiss } from '../ui/useDismiss';
@@ -27,6 +28,7 @@ export function AppHeader({
   lang?: string;
 }) {
   const t = useTr();
+  const custom = useShownBrand();
   // Phones: the sections fold behind a Menu button instead of a row of tabs cut off at the edge.
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -53,10 +55,13 @@ export function AppHeader({
             <Icon name={open ? 'close' : 'menu'} size={22} />
           </button>
         )}
-        <button className="brand" onClick={() => navigate('/')} aria-label={homeLabel ?? t('Bergeron Maps home')}>
-          <BrandMark size={36} />
-          <BrandWordmark height={15} />
-          <h1 className="sr-only">Bergeron Maps</h1>
+        <button
+          className="brand"
+          onClick={() => navigate('/')}
+          aria-label={custom ? custom.name : (homeLabel ?? t('Bergeron Maps home'))}
+        >
+          <BrandLockup />
+          <h1 className="sr-only">{custom ? custom.name : 'Bergeron Maps'}</h1>
         </button>
         <div className="header-actions">{children}</div>
       </header>

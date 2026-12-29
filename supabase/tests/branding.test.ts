@@ -190,3 +190,56 @@ describe('the Branding page address', () => {
     expect(slug).toBe('branding-site');
   });
 });
+
+describe('branding on public map links (migration 20261229000000)', () => {
+  const doc = JSON.stringify({ version: 1, floors: [] });
+  const brandFor = (slug: string, map: string) =>
+    as<{ company_name: string; display_name: string | null; brand_color: string | null }>(
+      null,
+      'select company_name, display_name, brand_color from public.get_public_branding($1, $2)',
+      [slug, map],
+    );
+  async function publicMap() {
+    const [{ id: site, slug }] = await as<{ id: string; slug: string }>(
+      w.lead,
+      'select id, slug from facilities where company_id = $1',
+      [w.company],
+    );
+    const [{ id: map }] = await as<{ id: string }>(
+      w.lead,
+      `insert into maps (facility_id, name, draft) values ($1, 'Garage', $2) returning id`,
+      [site, doc],
+    );
+    await as(w.lead, 'select public.publish_map($1)', [map]);
+    await as(w.lead, 'update maps set is_public = true where id = $1', [map]);
+    return { slug, map };
+  }
+
+  it('a visitor sees the company’s branding on its public map', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await save(w.lead, w.company);
+    const { slug, map } = await publicMap();
+    expect(await brandFor(slug, map)).toEqual([
+      { company_name: `Company ${seq}`, display_name: 'Company', brand_color: '#0f766e' },
+    ]);
+  });
+
+  it('answers nothing without white-label, once it is turned off, or for a private map', async () => {
+    const { slug, map } = await publicMap();
+    expect(await brandFor(slug, map)).toEqual([]);
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    expect(await brandFor(slug, map)).toHaveLength(1);
+    await as(w.staff, 'select public.admin_set_white_label($1, false)', [w.company]);
+    expect(await brandFor(slug, map)).toEqual([]);
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await as(w.lead, 'update maps set is_public = false where id = $1', [map]);
+    expect(await brandFor(slug, map)).toEqual([]);
+  });
+
+  it('needs the map id as well as the site link', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    const { slug, map } = await publicMap();
+    expect(await as(null, 'select * from public.get_public_branding($1, gen_random_uuid())', [slug])).toEqual([]);
+    expect(await brandFor('no-such-site', map)).toEqual([]);
+  });
+});

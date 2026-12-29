@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BERGERON_SIGN_BRAND, signBody, signStyles } from './qrSign';
+import { BERGERON_SIGN_BRAND, signBody, signBrandOf, signStyles } from './qrSign';
 
 const sign = {
   url: 'https://bergeronmaps.com/app/#/view/site/m1?from=e1',
@@ -27,6 +27,19 @@ describe('printed QR sign', () => {
     const html = signBody({ ...sign, brand: { name: 'Other', logo: '<svg id="theirs"></svg>' } });
     expect(html).toContain('id="theirs"');
     expect(html).not.toContain(BERGERON_SIGN_BRAND.logo);
+  });
+
+  it('shows a white-label company’s logo, or its name when it saved none', () => {
+    expect(signBrandOf(null)).toBe(BERGERON_SIGN_BRAND);
+    const logo = signBody({
+      ...sign,
+      brand: signBrandOf({ name: 'Company', logoUrl: 'https://files/c/logo.png?a=1&b="2"', iconUrl: null }),
+    });
+    expect(logo).toContain('<img class="custom" src="https://files/c/logo.png?a=1&#38;b=&#34;2&#34;" alt="">');
+    expect(logo).toContain('aria-label="Company"');
+    expect(logo).not.toContain(BERGERON_SIGN_BRAND.logo);
+    const name = signBody({ ...sign, brand: signBrandOf({ name: '<i>Company</i>', logoUrl: null, iconUrl: null }) });
+    expect(name).toContain('<span class="name">&#60;i&#62;Company&#60;/i&#62;</span>');
   });
 
   it('escapes names people typed', () => {

@@ -10,6 +10,7 @@ import {
   READABLE,
   readableColor,
   textOn,
+  shownBrand,
 } from './branding';
 
 const rgba = (...px: number[][]) => px.flatMap((p) => (p.length === 3 ? [...p, 255] : p));
@@ -84,5 +85,23 @@ describe('logo files', () => {
     expect(brandFileProblem({ type: 'image/png', size: 1000 })).toBeNull();
     expect(brandFileProblem({ type: 'image/svg+xml', size: 1000 })).toMatch(/PNG, JPG or WebP/);
     expect(brandFileProblem({ type: 'image/webp', size: 3 * 1024 * 1024 })).toMatch(/2 MB/);
+  });
+});
+
+describe('shown brand', () => {
+  const url = (p: string | null) => (p ? `https://files/${p}` : null);
+  const on = { enabled: true, displayName: null, logoPath: null, iconPath: null, brandColor: null, barColor: null };
+
+  it('is null without white-label, so Bergeron Maps shows', () => {
+    expect(shownBrand({ ...on, enabled: false, displayName: 'Company' }, 'Company', url)).toBeNull();
+  });
+
+  it('uses the saved name, else the company name, and the stored files', () => {
+    expect(shownBrand({ ...on, displayName: ' Site Name ', logoPath: 'c/logo.png' }, 'Company', url)).toEqual({
+      name: 'Site Name',
+      logoUrl: 'https://files/c/logo.png',
+      iconUrl: null,
+    });
+    expect(shownBrand(on, 'Company', url)?.name).toBe('Company');
   });
 });

@@ -635,6 +635,12 @@ label.check { flex-direction: row !important; align-items: center; gap: 8px; fon
 .brand-wordmark { display: inline-block; color: inherit; line-height: 0; }
 .brand-wordmark svg { display: block; height: 100%; width: auto; }
 .brand-home { padding: 2px; }
+/* A white-label company's logo in place of ours (ui/Brand.tsx). Pictures keep their own shape. */
+.brand-custom-mark { display: block; width: auto; object-fit: contain; flex: none; }
+.brand-custom-logo { display: block; height: 32px; width: auto; max-width: 220px; object-fit: contain; }
+.brand-custom-initial { display: inline-flex; align-items: center; justify-content: center; border-radius: 22%; background: var(--primary); color: var(--on-primary, #fff); font-weight: var(--fw-bold); flex: none; }
+.brand-custom-name { font-size: var(--fs-lg); font-weight: var(--fw-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.viewer-brand-icon { display: block; height: 28px; width: auto; max-width: 84px; object-fit: contain; flex: none; }
 /* On the dark app header the monogram sits straight on the bar (no black tile), split from the wordmark by a thin rule. */
 .home-header .brand { gap: 12px; }
 .home-header .brand-mark { background: none; border-radius: 0; width: auto !important; height: 17px !important; padding-right: 12px; border-right: 1px solid currentColor; border-right-color: rgba(255, 255, 255, 0.35); }

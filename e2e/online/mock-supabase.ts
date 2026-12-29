@@ -512,6 +512,29 @@ export class MockSupabase {
       return json({ Key: `brand-assets/${name}` });
     }
 
+    // ---- a white-label company's branding on its public map (migration 20261229000000)
+    if (path === '/rest/v1/rpc/get_public_branding') {
+      const ask = req.postDataJSON() ?? {};
+      const site = this.sites.find((s) => s.slug === String(ask.p_slug));
+      const map = site && this.maps.find((m) => m.id === ask.p_map && m.facility_id === site.id);
+      const row = map && this.published.get(map.id)?.isPublic ? this.branding.get(site.company_id) : undefined;
+      const company = this.companies.find((c) => c.id === site?.company_id);
+      return json(
+        row?.enabled
+          ? [
+              {
+                company_name: company?.name ?? '',
+                display_name: row.display_name ?? null,
+                logo_path: row.logo_path ?? null,
+                icon_path: row.icon_path ?? null,
+                brand_color: row.brand_color ?? null,
+                bar_color: row.bar_color ?? null,
+              },
+            ]
+          : [],
+      );
+    }
+
     // ---- the one thing visitors who aren't signed in can call
     if (path === '/rest/v1/rpc/get_public_site') {
       const ask = req.postDataJSON() ?? {};
