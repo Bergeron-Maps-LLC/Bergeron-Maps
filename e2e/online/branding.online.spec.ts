@@ -185,3 +185,25 @@ test('a light top bar keeps everything on it readable, and a light brand color r
   const ink = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary-ink'));
   expect(ink).not.toBe('#f59e0b');
 });
+
+test('the preview shows the company’s own live map, with a space picked in the brand color', async ({ page }) => {
+  const db = new MockSupabase(page);
+  db.branding.set(COMPANY.id, { enabled: true, brand_color: '#0f766e' });
+  const doc = createQuickLot('Main garage', { floors: 1, rows: 3, spacesPerRow: 9, accessible: 0 });
+  db.maps.push({
+    id: doc.id,
+    company_id: COMPANY.id,
+    facility_id: SITE_A.id,
+    name: doc.name,
+    draft: doc as unknown as Record<string, unknown>,
+    revision: 1,
+    slot: 1,
+  });
+  db.published.set(doc.id, { isPublic: false, revision: 1 });
+  await db.install(USERS.owner);
+  await page.goto('/#/branding');
+  const preview = page.getByTestId('brand-preview');
+  await expect(preview.getByTestId('brand-preview-own-map')).toBeVisible();
+  await expect(preview).toContainText('Main garage');
+  await expect(preview).toContainText(/Space B\d/);
+});

@@ -330,6 +330,7 @@ export function OnlineApp() {
           companyName={membership.companyName}
           branding={branding.branding}
           onSaved={branding.reload}
+          repo={repo}
           nav={nav}
           account={accountMenu}
         />
