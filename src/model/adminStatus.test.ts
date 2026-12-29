@@ -69,7 +69,7 @@ describe('company status on All accounts', () => {
     expect(companyTodos(space(92))[0]).toMatchObject({
       status: 'Picture space low',
       title: 'Picture space is almost full',
-      detail: expect.stringMatching(/^Map pictures use 92 MB of 100 MB\./),
+      detail: expect.stringMatching(/^Map size: 92 MB of 100 MB\./),
     });
     expect(companyStatus(space(100)).label).toBe('Picture space full');
   });

@@ -417,9 +417,8 @@ function BackgroundSection() {
 
 /**
  * Reads an image file and sets it as the current floor's background, then calls `done` (the view fits it).
- * `addedMessage` replaces the usual note when a new picture is added.
  */
-export function loadBackgroundFile(file: File | undefined, done?: () => void, addedMessage?: string) {
+export function loadBackgroundFile(file: File | undefined, done?: () => void) {
   const st = useEditor.getState;
   const bg = currentFloor(st())?.background;
   if (!file) return;
@@ -466,7 +465,7 @@ export function loadBackgroundFile(file: File | undefined, done?: () => void, ad
         tone: 'success',
         message: bg
           ? tr('Background image replaced.')
-          : (addedMessage ?? tr('Background image added and locked so it won’t move by accident.')),
+          : tr('Background image added and locked so it won’t move by accident.'),
       });
       done?.();
     };

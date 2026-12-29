@@ -22,7 +22,7 @@ test('the account lead sees how much picture space is used', async ({ page }) =>
   sb.pictureBytes.set(COMPANY.id, 34 * MB);
   await sb.install(USERS.owner);
   await page.goto('/#/team');
-  await expect(page.getByTestId('picture-space')).toHaveText('Map pictures use 34 MB of 100 MB.');
+  await expect(page.getByTestId('picture-space')).toHaveText('Map size: 34 MB of 100 MB.');
 });
 
 test('admins see each company’s picture space, are warned when it is nearly full, and can give more', async ({
@@ -33,12 +33,12 @@ test('admins see each company’s picture space, are warned when it is nearly fu
   await sb.install(USERS.admin);
   await page.goto(`/#/admin?company=${COMPANY.id}`);
   const pane = page.getByTestId(`admin-company-${COMPANY.name}`);
-  await expect(pane.getByTestId('picture-space')).toContainText('Map pictures use 95 MB of 100 MB.');
+  await expect(pane.getByTestId('picture-space')).toContainText('Map size: 95 MB of 100 MB.');
   await expect(pane.getByTestId('admin-todos')).toContainText('Picture space is almost full');
   await pane.getByTestId(`edit-picture-space-${COMPANY.name}`).click();
   await pane.getByTestId('picture-space-input').fill('250');
   await pane.getByRole('button', { name: 'Save' }).click();
-  await expect(pane.getByTestId('picture-space')).toContainText('Map pictures use 95 MB of 250 MB.');
+  await expect(pane.getByTestId('picture-space')).toContainText('Map size: 95 MB of 250 MB.');
   await expect(pane).not.toContainText('Picture space is almost full');
 });
 

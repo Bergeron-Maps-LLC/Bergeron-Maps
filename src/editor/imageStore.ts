@@ -7,7 +7,7 @@ import { PictureSpaceFullError } from '../model/pictureSpace';
  * map only ever holds a short address; in this browser's own storage there is
  * no uploader and the picture stays inside the map.
  */
-/** The largest picture anyone can add (background, image object or sketch photo). */
+/** The largest picture anyone can add (background or image object). */
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
 let uploader: ((src: string) => Promise<string>) | null = null;

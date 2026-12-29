@@ -23,9 +23,9 @@ export function megabytes(bytes: number): string {
 /** The allowance in whole megabytes, as admins type it. */
 export const limitInMb = (space: PictureSpace) => Math.round(space.limitBytes / MB);
 
-/** One quiet line: "Map pictures use 34 MB of 100 MB." */
+/** One quiet line: "Map size: 34 MB of 100 MB." */
 export const pictureSpaceLine = (space: PictureSpace) =>
-  tr('Map pictures use {used} of {limit}.', { used: megabytes(space.usedBytes), limit: megabytes(space.limitBytes) });
+  tr('Map size: {used} of {limit}.', { used: megabytes(space.usedBytes), limit: megabytes(space.limitBytes) });
 
 /** At or past 90%: the admin's To do list says so before customers are refused. */
 export const nearlyFull = (space: PictureSpace) => space.usedBytes >= space.limitBytes * 0.9;

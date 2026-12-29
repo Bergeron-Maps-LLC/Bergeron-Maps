@@ -76,7 +76,7 @@ the live Supabase project. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#datab
 
 ## Using the editor
 
-- **New map:** Build it for me (answer four numbers), Draw over a photo (a photo of a paper sketch goes under the map to trace), or Start blank.
+- **New map:** Build it for me (answer four numbers) or Start blank. To trace a sketch or site plan, upload it in the editor under Layers.
 - **Rows of spaces:** "Draw a row of spaces", then drag across the map; or "Add row by number". Pick the count, prefix and starting number. Click a row to select it and change its settings later. Double-click a space to edit just that one.
 - **Landmarks:** search or browse the library on the left; click to add, or drag onto the map.
 - **Floors:** tabs along the bottom. Double-click to rename, right-click (or ⋯) to duplicate, reorder or delete.
