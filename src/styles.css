@@ -205,7 +205,8 @@ input[type='color'] { width: 44px; height: 30px; padding: 2px; border: 1px solid
 .eula-box { max-height: min(52vh, 480px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); font-size: var(--fs-sm); line-height: var(--lh-body); overflow-wrap: anywhere; }
 .eula-box:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .eula-box h3 { margin: 18px 0 6px; font-size: var(--fs-base); }
-.eula-box p { margin: 0 0 10px; }
+/* Beats .signin-card p (margin 0), so numbered clauses read as separate paragraphs. */
+.eula-card .eula-box p { margin: 0 0 10px; }
 .eula-hint { font-size: var(--fs-sm); }
 .home > .app-nav { grid-area: nav; }
 .home > main { grid-area: main; min-width: 0; }
