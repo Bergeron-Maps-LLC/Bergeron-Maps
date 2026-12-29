@@ -354,7 +354,7 @@
   "Search sites and people": "Maghanap ng site at tao",
   "Invite message copied.": "Nakopya ang mensahe ng imbitasyon.",
   "Copy invite message": "Kopyahin ang mensahe ng imbitasyon",
-  "Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.": "Ipadala sa mga manager ang link ng site nila. Gumagana lang ito para sa mga email na idinagdag mo sa ibaba. Sumasali ang mga empleyado sa iisang site gamit ang code nito at mga naka-publish na mapa lang ang nakikita nila. Magkakaroon ang site ng pampublikong link (walang sign-in) kapag ginawang pampubliko ang isa sa mga live na mapa nito sa pahina ng Mga mapa.",
+  "Send managers their site link. Employees join with the site’s code.": "Ipadala sa mga manager ang link ng kanilang site. Sumasali ang mga empleyado gamit ang code ng site.",
   "No site matches “{search}”.": "Walang site na tugma sa “{search}”.",
   "Site renamed to {name}. Its link and join code stay the same.": "{name} na ang pangalan ng site. Hindi nagbabago ang link at join code nito.",
   "Link name": "Pangalan ng link",

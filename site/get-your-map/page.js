@@ -1,6 +1,7 @@
 // Get Your Map Now: the purchase page (site/get-your-map/index.html).
-// Step 1 picks the plan and shows the price live; step 2 takes the buyer's details and posts them to
-// POST /api/checkout (worker/stripe.js), which answers a Stripe Checkout link; Stripe sends the buyer
+// Step 1 picks the plan and shows the price live; step 2 takes the buyer's details; step 3 has the buyer
+// tick each agreement, then posts the order to POST /api/checkout (worker/stripe.js), which answers a
+// Stripe Checkout link (step 4 is Stripe's page); Stripe sends the buyer
 // back here with ?checkout=done or ?checkout=canceled. Prices here are for display only: Stripe
 // charges the prices stored in Stripe. Talk to us goes through POST /api/contact like the home page form.
 (function () {
@@ -72,9 +73,10 @@
     });
   }
 
+  // Step 4 is Stripe's own page, so it has no section here.
   function show(step) {
-    ['s1', 's2', 's4'].forEach(function (id) { $(id).hidden = id !== 's' + step; });
-    for (var i = 1; i <= 4; i++) $('st' + i).className = i === step ? 'on' : i < step ? 'past' : '';
+    ['s1', 's2', 's3', 's5'].forEach(function (id) { $(id).hidden = id !== 's' + step; });
+    for (var i = 1; i <= 5; i++) $('st' + i).className = i === step ? 'on' : i < step ? 'past' : '';
     var bar = document.querySelector('.stepbar');
     if (window.scrollY > bar.offsetTop) window.scrollTo(0, bar.offsetTop);
   }
@@ -182,6 +184,8 @@
 
     $('go2').onclick = function () { show(2); $('co').focus(); };
     $('back1').onclick = function () { show(1); };
+    // The details step: checked here, sent with the agreements on the next step.
+    var details = null;
     $('f2').addEventListener('submit', function (e) {
       e.preventDefault();
       var err = $('f2-err'), company = $('co').value.trim(), name = $('nm').value.trim(), email = $('em').value.trim();
@@ -189,20 +193,102 @@
       if (!company) { $('co').setAttribute('aria-invalid', 'true'); $('co').focus(); return fail(err, 'Add your company name.'); }
       if (!name) { $('nm').setAttribute('aria-invalid', 'true'); $('nm').focus(); return fail(err, 'Add your name.'); }
       if (!EMAIL.test(email)) { $('em').setAttribute('aria-invalid', 'true'); $('em').focus(); return fail(err, 'Enter a work email, like name@company.com.'); }
-      // The attorney's rule: an affirmative tick, with price, term and renewal shown, before payment.
-      if (!$('agree').checked) { $('agree').setAttribute('aria-invalid', 'true'); $('agree').focus(); return fail(err, 'Tick the box to agree to the Customer Agreement.'); }
-      $('agree').removeAttribute('aria-invalid');
       err.hidden = true;
-      save({ company: company, name: name, email: email });
+      details = { company: company, name: name, email: email };
+      save(details);
+      show(3);
+      $('s3-title').focus();
+      // Start the buyer on the first document still to read.
+      var first = rows.filter(function (li) { return !li.classList.contains('agreed'); })[0];
+      if (first && rowParts(first).body.hidden) openRow(first, true);
+    });
+    $('back2').onclick = function () { show(2); };
+
+    // The agreements step. The attorney's rule: an affirmative tick before payment, with price, term and
+    // renewal shown. Kegan asked that the buyer read each document inside the page, scroll to its end and
+    // only then tick it, one document at a time (so there is no "agree to all"). The texts come from
+    // agreements.json, built from the legal pages by scripts/site-agreements.ts.
+    var rows = all('#agreements li');
+    var boxes = all('#agreements input[name=agreement]');
+    var texts = null;
+    function loadTexts() {
+      if (!texts) {
+        texts = fetch('/get-your-map/agreements.json').then(function (r) {
+          if (!r.ok) throw new Error('agreements ' + r.status);
+          return r.json();
+        });
+        texts.catch(function () { texts = null; });
+      }
+      return texts;
+    }
+    function rowParts(li) {
+      return { open: li.querySelector('.doc-open'), body: li.querySelector('.doc-body'), text: li.querySelector('.doc-text'), box: li.querySelector('input'), left: li.querySelector('.doc-left') };
+    }
+    // The tick box opens once the buyer reaches the end (a short document is at its end straight away).
+    function checkEnd(li) {
+      var p = rowParts(li);
+      if (!p.text.childElementCount || !p.box.disabled) return;
+      if (p.text.scrollTop + p.text.clientHeight >= p.text.scrollHeight - 8) {
+        p.box.disabled = false;
+        p.left.textContent = 'You reached the end. Tick the box to agree.';
+      }
+    }
+    function openRow(li, open) {
+      var p = rowParts(li);
+      p.body.hidden = !open;
+      p.open.setAttribute('aria-expanded', String(open));
+      p.open.textContent = open ? 'Close' : li.classList.contains('agreed') ? 'Read again' : 'Read';
+      if (!open || p.text.childElementCount) { if (open) checkEnd(li); return; }
+      p.text.textContent = 'Loading…';
+      loadTexts().then(function (all) {
+        // Our own legal text, from this site (scripts/site-agreements.ts), not anything a visitor typed.
+        p.text.innerHTML = all[li.getAttribute('data-key')] || '';
+        p.text.scrollTop = 0;
+        checkEnd(li);
+      }, function () {
+        p.text.textContent = 'This document didn’t load. Check your connection, or use Open in a new tab.';
+      });
+    }
+    rows.forEach(function (li) {
+      var p = rowParts(li);
+      p.open.addEventListener('click', function () { openRow(li, p.body.hidden); });
+      p.text.addEventListener('scroll', function () { checkEnd(li); }, { passive: true });
+      p.box.addEventListener('change', function () {
+        li.classList.toggle('agreed', p.box.checked);
+        if (!p.box.checked) return;
+        if (boxes.every(function (b) { return b.checked; })) $('f3-err').hidden = true;
+        // On to the next document still to read.
+        openRow(li, false);
+        var next = rows.filter(function (r) { return !r.classList.contains('agreed'); })[0];
+        if (next) { openRow(next, true); rowParts(next).open.focus(); } else $('pay').focus();
+      });
+    });
+
+    $('f3').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('f3-err');
+      if (!details) { show(2); return; }
+      var missing = rows.filter(function (li) { return !rowParts(li).box.checked; });
+      if (missing.length) {
+        rows.forEach(function (li) { if (missing.indexOf(li) < 0) openRow(li, false); });
+        openRow(missing[0], true);
+        rowParts(missing[0]).open.focus();
+        return fail(err, missing.length === 1 ? 'Read the last document and tick it to agree.' : 'Read each document and tick it to agree. ' + missing.length + ' are not ticked yet.');
+      }
+      err.hidden = true;
       var btn = $('pay');
       btn.disabled = true; btn.textContent = 'Opening secure payment…';
-      var body = { company: company, name: name, email: email, locations: state.n, term: Number(state.term), returnPath: '/get-your-map/', agreedToTerms: true, lang: siteLanguage };
+      var body = {
+        company: details.company, name: details.name, email: details.email, locations: state.n, term: Number(state.term),
+        returnPath: '/get-your-map/', agreedToTerms: true, lang: siteLanguage,
+        agreedTo: boxes.map(function (b) { return b.value; }),
+      };
       body.businessType = state.kind;
       try { body.source = JSON.parse(sessionStorage.getItem('bm-source') || 'null') || undefined; } catch { /* none */ }
       fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (out) {
-          if (out.success && out.url) { show(3); location.href = out.url; return; }
+          if (out.success && out.url) { show(4); location.href = out.url; return; }
           btn.disabled = false; btn.textContent = 'Continue to secure payment';
           // "Not set up: …" names the empty setting for the team; a buyer only needs to know how to order.
           var msg = out.error === 'Not open yet' || /^Not set up/.test(out.error || '')
@@ -225,8 +311,8 @@
       }
       setText('.s4-date', monthlyStarts);
       try { sessionStorage.removeItem(KEY); } catch { /* private mode */ }
-      show(4);
-      $('s4-title').focus();
+      show(5);
+      $('s5-title').focus();
     } else if (back === 'canceled') {
       $('canceled').hidden = false;
     }

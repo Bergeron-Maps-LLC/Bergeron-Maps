@@ -243,3 +243,39 @@ describe('branding on public map links (migration 20261229000000)', () => {
     expect(await brandFor('no-such-site', map)).toEqual([]);
   });
 });
+
+describe('branding on emails (migration 20261229010000)', () => {
+  const brands = (users: string[]) =>
+    db.query<{ user_id: string; display_name: string | null }>(
+      'select user_id, display_name from public.email_brands($1::uuid[])',
+      [users],
+    );
+
+  it('only the service role may ask', async () => {
+    await expect(as(w.lead, 'select * from public.email_brands($1::uuid[])', [[w.lead]])).rejects.toThrow();
+    await expect(as(null, 'select * from public.email_brands($1::uuid[])', [[w.lead]])).rejects.toThrow();
+  });
+
+  it('brands the people of a white-label company, and nobody once it is off', async () => {
+    expect((await brands([w.lead, w.employee])).rows).toEqual([]);
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    await save(w.lead, w.company);
+    const rows = (await brands([w.lead, w.regional, w.employee, w.outsider])).rows;
+    expect(rows.map((r) => r.user_id).sort()).toEqual([w.lead, w.regional, w.employee].sort());
+    expect(rows[0].display_name).toBe('Company');
+    await as(w.staff, 'select public.admin_set_white_label($1, false)', [w.company]);
+    expect((await brands([w.lead])).rows).toEqual([]);
+  });
+
+  it('someone who also belongs to another company, or an admin, gets ours', async () => {
+    await as(w.staff, 'select public.admin_set_white_label($1, true)', [w.company]);
+    // The outsider also belongs to another company (one without white-label).
+    const [{ id: other }] = (
+      await db.query<{ id: string }>(`insert into companies (name) values ('Other ${seq}') returning id`)
+    ).rows;
+    await db.query(`insert into memberships (company_id, user_id, role) values ($1, $2, 'owner')`, [other, w.outsider]);
+    await as(w.lead, `select public.add_member($1, $2, 'employee')`, [w.company, `outsider${seq}@other.test`]);
+    await as(w.lead, `select public.add_member($1, $2, 'employee')`, [w.company, `staff${seq}@bergeronmaps.test`]);
+    expect((await brands([w.outsider, w.staff])).rows).toEqual([]);
+  });
+});

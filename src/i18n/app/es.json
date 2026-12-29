@@ -354,7 +354,7 @@
   "Search sites and people": "Buscar sitios y personas",
   "Invite message copied.": "Mensaje de invitación copiado.",
   "Copy invite message": "Copiar mensaje de invitación",
-  "Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.": "Envíe a los gerentes el enlace de su sitio. Solo funciona con los correos que agregó abajo. Los empleados se unen a un solo sitio con su código y solo pueden ver mapas publicados. Un sitio recibe un enlace público (sin inicio de sesión) cuando uno de sus mapas activos se hace público en la página Mapas.",
+  "Send managers their site link. Employees join with the site’s code.": "Envíe a los gerentes el enlace de su sitio. Los empleados se unen con el código del sitio.",
   "No site matches “{search}”.": "Ningún sitio coincide con “{search}”.",
   "Site renamed to {name}. Its link and join code stay the same.": "El sitio ahora se llama {name}. Su enlace y su código para unirse no cambian.",
   "Link name": "Nombre del enlace",

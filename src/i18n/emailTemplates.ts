@@ -88,3 +88,13 @@ export const emailTemplate = (kind: TemplateKind) =>
   `<!-- Generated from src/i18n/emails.ts by src/i18n/emailTemplates.ts. Don't edit by hand. -->\n${perLanguage(
     (w, code) => page(w, code, kind),
   )}`;
+
+/**
+ * One language's sign-in email, still holding Supabase's placeholders. Used by the Worker's Send
+ * Email hook (worker/authEmail.js), which fills in the link and code itself and can then put a
+ * white-label company's brand on it; the subject is in the person's language there.
+ */
+export const signInPage = (code: LanguageCode, kind: TemplateKind) => ({
+  subject: EMAILS[code].signIn.subject,
+  html: page(EMAILS[code], code, kind),
+});

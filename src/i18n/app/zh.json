@@ -354,7 +354,7 @@
   "Search sites and people": "搜索场地和人员",
   "Invite message copied.": "邀请消息已复制。",
   "Copy invite message": "复制邀请消息",
-  "Send managers their site link. It only works for emails you’ve added below. Employees join a single site with its code and can only view published maps. A site gets a public link (no sign-in) once one of its live maps is made public on the Maps page.": "把场地链接发给经理。该链接只对您在下方添加的邮箱有效。员工用代码加入单个场地，只能查看已发布的地图。场地的某张上线地图在“地图”页面设为公开后，该场地就会有一个公开链接（无需登录）。",
+  "Send managers their site link. Employees join with the site’s code.": "把场地链接发给经理。员工用场地代码加入。",
   "No site matches “{search}”.": "没有与“{search}”匹配的场地。",
   "Site renamed to {name}. Its link and join code stay the same.": "场地已重命名为 {name}。其链接和加入码保持不变。",
   "Link name": "链接名称",

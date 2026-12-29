@@ -24,7 +24,7 @@ import { overVisitorLimit } from './limits.js';
 import { abandonedReminder, sendAbandonedReminder } from './abandoned.js';
 import { addTermToInvoice } from './term.js';
 import { eventHandled, markEventHandled } from './events.js';
-import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, checkoutForm, findCustomerByEmail, readBusinessType, readLeadSource, BUSINESS_TYPES } from './orders.js';
+import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, checkoutForm, readAgreements, findCustomerByEmail, readBusinessType, readLeadSource, BUSINESS_TYPES } from './orders.js';
 
 const STRIPE_API = 'https://api.stripe.com/v1';
 export { STRIPE_VERSION, MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS };
@@ -97,7 +97,10 @@ export async function checkout(request, env, send = fetch) {
       term_months: String(order.term), source: 'get-your-map-now', order_kind: existing ? 'more_locations' : 'new',
       business_type: order.businessType, lead_source: order.leadSource, lang: order.lang,
       // The buyer ticked "I agree" on the purchase page (readOrder refuses an order without it).
-      terms_version: TERMS_VERSION, terms_accepted: 'checkbox on the purchase page',
+      terms_version: TERMS_VERSION,
+      terms_accepted: order.agreements ? 'each document ticked on the purchase page' : 'checkbox on the purchase page',
+      // Which documents, at which version. Empty for an in-person sale, where the one tick covers the Customer Agreement.
+      agreements: order.agreements,
     },
   });
   // The "I agree to the terms" box. Stripe needs a terms page link in its settings first.
@@ -127,6 +130,10 @@ export function readOrder(data) {
   if (!Number.isInteger(locations) || locations < 1) return 'Choose how many locations';
   // The attorney's rule: an affirmative "I agree" before payment (site/get-your-map/page.js).
   if (data.agreedToTerms !== true) return 'Agree to the Customer Agreement first';
+  // The purchase page sends every document the buyer ticked on its Agreements step; all must be there.
+  // The in-person sale (src/model/newSale.ts) has one tick for the Customer Agreement and sends none.
+  const agreements = data.agreedTo === undefined ? '' : readAgreements(data.agreedTo);
+  if (agreements === null) return 'Agree to each document first';
   if (locations > MAX_LOCATIONS) return `For more than ${MAX_LOCATIONS} locations, contact us`;
   const term = data.term == null || data.term === '' ? 12 : Number(data.term);
   if (!TERMS.includes(term)) return 'Choose a 6 or 12 month term';
@@ -135,7 +142,7 @@ export function readOrder(data) {
   const returnPath = /^\/[a-z0-9/_-]*$/i.test(path) && !path.startsWith('//') ? path : '/get-your-map/';
   // The language of the site pages the buyer read, for the emails about this order (one of the app's, or English).
   const lang = matchLanguage(typeof data.lang === 'string' ? data.lang : '') || 'en';
-  return { company, name, email, locations, term, returnPath, lang, businessType: readBusinessType(data.businessType), leadSource: readLeadSource(data.source) };
+  return { company, name, email, locations, term, returnPath, lang, agreements, businessType: readBusinessType(data.businessType), leadSource: readLeadSource(data.source) };
 }
 
 /** POST /api/stripe-webhook. Answers 200 once handled, so Stripe stops retrying. */
