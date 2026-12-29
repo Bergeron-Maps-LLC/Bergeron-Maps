@@ -1,4 +1,5 @@
 import { useTr } from '../i18n/appText';
+import { useBrandText } from '../ui/brandContext';
 import { useState } from 'react';
 import { COURSES, courseLessons, type CourseKey } from '../model/lessons';
 import { longDay, NAME_MAX } from '../model/trainingProgress';
@@ -23,6 +24,7 @@ export function Certificate({
   course: CourseKey;
 }) {
   const t = useTr();
+  const brandText = useBrandText();
   const progress = useTrainingProgress();
   const lessons = courseLessons(course);
   const [name, setName] = useState(progress.name ?? '');
@@ -77,11 +79,13 @@ export function Certificate({
           <BrandMark size={40} />
           <p className="certificate-who">{shown}</p>
           <p className="certificate-what">
-            {t('completed the Bergeron Maps University {course}: {n} videos on {topic}.', {
-              course: t(COURSES[course].title).toLocaleLowerCase(),
-              n: lessons.length,
-              topic: t(COURSES[course].certificate),
-            })}
+            {brandText(
+              t('completed the Bergeron Maps University {course}: {n} videos on {topic}.', {
+                course: t(COURSES[course].title).toLocaleLowerCase(),
+                n: lessons.length,
+                topic: t(COURSES[course].certificate),
+              }),
+            )}
           </p>
           <p className="certificate-meta">
             {company ? `${company}, ` : ''}

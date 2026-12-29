@@ -859,7 +859,12 @@ describe('third audit (2026-11-10)', () => {
       order by 1`);
     // can_view_map_image is the rule file storage checks before it signs a link to a map picture
     // (step 26): it only answers yes or no, for pictures in a public live map.
-    expect(fns.rows.map((r) => r.proname)).toEqual(['can_view_map_image', 'get_public_map', 'get_public_site']);
+    expect(fns.rows.map((r) => r.proname)).toEqual([
+      'can_view_map_image',
+      'get_public_branding',
+      'get_public_map',
+      'get_public_site',
+    ]);
   });
 
   it('signed-in people hold no write privileges on tables they may only read', async () => {

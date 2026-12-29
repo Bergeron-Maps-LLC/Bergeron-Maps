@@ -138,3 +138,27 @@ export function brandFileProblem(file: { type: string; size: number }): string |
   if (file.size > BRAND_FILE_MAX) return tr('That picture is over 2 MB. Save a smaller copy and try again.');
   return null;
 }
+
+/**
+ * A white-label company's brand as the app shows it in place of Bergeron Maps: the name it saved
+ * (or the company's own name), and the addresses of its logo and icon. Null when the company has
+ * no white-label, so Bergeron Maps shows.
+ */
+export interface ShownBrand {
+  name: string;
+  logoUrl: string | null;
+  iconUrl: string | null;
+}
+
+export function shownBrand(
+  b: Branding,
+  companyName: string,
+  fileUrl: (path: string | null) => string | null,
+): ShownBrand | null {
+  if (!b.enabled) return null;
+  return {
+    name: b.displayName?.trim() || companyName.trim() || tr('Your company'),
+    logoUrl: fileUrl(b.logoPath),
+    iconUrl: fileUrl(b.iconPath),
+  };
+}

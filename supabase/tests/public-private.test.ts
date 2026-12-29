@@ -131,7 +131,12 @@ describe('private maps stay private', () => {
     );
     // Trigger functions are left out: Postgres refuses to call them directly.
     // can_view_map_image only answers yes for pictures in a public live map (see map-images tests).
-    expect(rows.map((r) => r.f)).toEqual(['can_view_map_image', 'get_public_map', 'get_public_site']);
+    expect(rows.map((r) => r.f)).toEqual([
+      'can_view_map_image',
+      'get_public_branding',
+      'get_public_map',
+      'get_public_site',
+    ]);
   });
 
   it('a published private map shows on no public link, even with its id', async () => {

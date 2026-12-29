@@ -4,6 +4,8 @@ import { ViewerPage } from '../viewer/ViewerPage';
 import { supabase } from './client';
 import { publicSiteRepository, type PublicMap, type PublicMapStamp } from './publicSiteRepository';
 import { useLanguageInfo, useT } from '../i18n/useLanguage';
+import { usePublicBranding } from './brandingStore';
+import { BrandScope } from './BrandScope';
 
 /**
  * Public map link: …/#/view/<site-link>/<map id>. Anyone can open it; no sign-in. The map id is a
@@ -23,6 +25,16 @@ export const isPublicSiteRoute = (parts: string[]) =>
  * published version. A link without the map's id (the old short site link) finds nothing.
  */
 export function PublicSitePage({ slug, mapId }: { slug: string; mapId?: string }) {
+  // A white-label company's visitors see its name, logo and colors (cloud/BrandScope.tsx).
+  const { branding, companyName } = usePublicBranding(slug, mapId && UUID.test(mapId) ? mapId : undefined);
+  return (
+    <BrandScope branding={branding} companyName={companyName}>
+      <PublicMap slug={slug} mapId={mapId} />
+    </BrandScope>
+  );
+}
+
+function PublicMap({ slug, mapId }: { slug: string; mapId?: string }) {
   const t = useT();
   const lang = useLanguageInfo();
   const [maps, setMaps] = useState<PublicMap[] | null>(null);

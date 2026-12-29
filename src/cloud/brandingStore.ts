@@ -31,7 +31,45 @@ type Row = {
 export const brandFileUrl = (path: string | null) =>
   path && supabase ? supabase.storage.publicUrl(BRAND_BUCKET, path) : null;
 
-/** The company's branding; `NO_BRANDING` while it loads or when it never had white-label. */
+const fromRow = (r: Row | null): Branding =>
+  r
+    ? {
+        enabled: r.enabled,
+        displayName: r.display_name,
+        logoPath: r.logo_path,
+        iconPath: r.icon_path,
+        brandColor: r.brand_color,
+        barColor: r.bar_color,
+      }
+    : NO_BRANDING;
+
+/**
+ * The last branding seen for a company on this device, so a white-label team never sees the
+ * Bergeron Maps logo flash while the row loads. It holds only what anyone with a map link sees.
+ */
+const cacheKey = (companyId: string) => `bm.branding.${companyId}`;
+function cached(companyId: string | null): Branding {
+  if (!companyId) return NO_BRANDING;
+  try {
+    const raw = localStorage.getItem(cacheKey(companyId));
+    return raw ? { ...NO_BRANDING, ...(JSON.parse(raw) as Partial<Branding>) } : NO_BRANDING;
+  } catch {
+    return NO_BRANDING;
+  }
+}
+function remember(companyId: string, b: Branding) {
+  try {
+    if (b.enabled) localStorage.setItem(cacheKey(companyId), JSON.stringify(b));
+    else localStorage.removeItem(cacheKey(companyId));
+  } catch {
+    /* private browsing: the logo just loads a moment later */
+  }
+}
+
+/**
+ * The company's branding. Until the row arrives it is the copy kept on this device (or
+ * `NO_BRANDING`), and `loaded` is false.
+ */
 export function useBranding(companyId: string | null): { branding: Branding; loaded: boolean; reload: () => void } {
   const [state, setState] = useState<{ for: string | null; branding: Branding }>({ for: null, branding: NO_BRANDING });
   const [tick, setTick] = useState(0);
@@ -43,22 +81,11 @@ export function useBranding(companyId: string | null): { branding: Branding; loa
       .select('enabled, display_name, logo_path, icon_path, brand_color, bar_color')
       .eq('company_id', companyId)
       .maybeSingle()
-      .then(({ data }) => {
-        if (!alive) return;
-        const r = data as Row | null;
-        setState({
-          for: companyId,
-          branding: r
-            ? {
-                enabled: r.enabled,
-                displayName: r.display_name,
-                logoPath: r.logo_path,
-                iconPath: r.icon_path,
-                brandColor: r.brand_color,
-                barColor: r.bar_color,
-              }
-            : NO_BRANDING,
-        });
+      .then(({ data, error }) => {
+        if (!alive || error) return;
+        const branding = fromRow(data as Row | null);
+        remember(companyId, branding);
+        setState({ for: companyId, branding });
       });
     return () => {
       alive = false;
@@ -66,7 +93,34 @@ export function useBranding(companyId: string | null): { branding: Branding; loa
   }, [companyId, tick]);
   const reload = useCallback(() => setTick((t) => t + 1), []);
   const loaded = state.for === companyId;
-  return { branding: loaded ? state.branding : NO_BRANDING, loaded, reload };
+  return { branding: loaded ? state.branding : cached(companyId), loaded, reload };
+}
+
+/**
+ * The branding on a public map link, for visitors who aren't signed in: read with
+ * get_public_branding, which answers only for a public, published map of a white-label company.
+ * `companyName` is the fallback name when the company saved none.
+ */
+export function usePublicBranding(
+  slug: string,
+  mapId: string | undefined,
+): { branding: Branding; companyName: string } {
+  const [state, setState] = useState<{ branding: Branding; companyName: string }>({
+    branding: NO_BRANDING,
+    companyName: '',
+  });
+  useEffect(() => {
+    if (!mapId || !supabase) return;
+    let alive = true;
+    void supabase.rpc('get_public_branding', { p_slug: slug, p_map: mapId }).then(({ data }) => {
+      const r = ((data ?? []) as (Omit<Row, 'enabled'> & { company_name: string })[])[0];
+      if (alive && r) setState({ branding: fromRow({ ...r, enabled: true }), companyName: r.company_name });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [slug, mapId]);
+  return state;
 }
 
 /** Stores a logo or icon file and answers its path. */

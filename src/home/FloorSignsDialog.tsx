@@ -1,9 +1,10 @@
 import { useTr } from '../i18n/appText';
+import { useShownBrand } from '../ui/brandContext';
 import { useEffect, useState } from 'react';
 import type { MapDocument } from '../model/types';
 import { markSignPrinted } from '../model/gettingStarted';
 import { bestSignSpot, signNeedsSignIn, signSpots, signUrl, type SignSpot } from '../model/signSpots';
-import { printSigns, qrInches, scanFeet, SIGN_SIZES, type SignSize } from '../render/qrSign';
+import { printSigns, signBrandOf, qrInches, scanFeet, SIGN_SIZES, type SignSize } from '../render/qrSign';
 import type { MapRepository, MapSummary } from '../storage/repository';
 import { Dialog } from '../ui/Dialog';
 import { DropdownSelect } from '../ui/DropdownSelect';
@@ -49,6 +50,7 @@ export function FloorSignsDialog({
   onClose: () => void;
 }) {
   const t = useTr();
+  const brand = useShownBrand();
   const [rows, setRows] = useState<FloorRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [size, setSize] = useState<SignSize>('letter');
@@ -89,6 +91,7 @@ export function FloorSignsDialog({
         company,
         size,
         signIn,
+        brand: signBrandOf(brand),
       })),
       lang,
     );

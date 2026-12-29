@@ -25,7 +25,8 @@ import { AccountMenu, recordCompanyUse } from './AccountMenu';
 import { LanguagePicker } from '../ui/LanguagePicker';
 import { setSupportCompany } from './SupportTicket';
 import { useBilling } from './billing';
-import { useBranding } from './brandingStore';
+import { NO_BRANDING, useBranding } from './brandingStore';
+import { BrandScope } from './BrandScope';
 import { BillingPage } from './BillingPage';
 import { supabase } from './client';
 import { MyLocationsPage } from './MyLocationsPage';
@@ -162,9 +163,12 @@ export function OnlineApp() {
 
   // Billing shows for the account lead of a company opened by an order, once live payments are on.
   const billing = useBilling(membership?.companyId ?? null, membership?.role === 'owner' && !siteParam);
-  // Branding shows for the account lead once the white-label add-on is turned on (cloud/BrandingPage.tsx).
-  const branding = useBranding(membership?.role === 'owner' ? membership.companyId : null);
+  // A white-label company's brand replaces ours for everyone in it (cloud/BrandScope.tsx). The
+  // Branding page itself shows for the account lead once the add-on is turned on (cloud/BrandingPage.tsx).
+  const branding = useBranding(membership?.companyId ?? null);
   const brandingOn = membership?.role === 'owner' && !siteParam && branding.branding.enabled;
+  // Our own admin pages stay Bergeron Maps, whichever company an admin last opened.
+  const ourPage = s.isAdmin && (parts[0] === 'admin' || parts[0] === 'support' || !membership);
 
   // Fetch the code for the tabs this person can open while they look at the current one.
   const mayEdit = !!membership && canEdit(membership);
@@ -404,9 +408,9 @@ export function OnlineApp() {
     );
   })();
   return (
-    <>
+    <BrandScope branding={ourPage ? NO_BRANDING : branding.branding} companyName={membership?.companyName ?? ''}>
       {screen}
       {switcher}
-    </>
+    </BrandScope>
   );
 }

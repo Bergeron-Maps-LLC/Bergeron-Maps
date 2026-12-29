@@ -4,6 +4,7 @@ import { useLanguageInfo, useT } from '../i18n/useLanguage';
 import { LanguagePicker } from '../ui/LanguagePicker';
 import { navigate } from '../router';
 import type { Ref } from 'react';
+import { useShownBrand } from '../ui/brandContext';
 
 /** The viewer's top bar: back, the map's name and floor, the list of places, and refresh. */
 export function ViewerHeader({
@@ -30,6 +31,9 @@ export function ViewerHeader({
 }) {
   const t = useT();
   const language = useLanguageInfo();
+  // A white-label company's icon beside the map's name, as its branding window previews it.
+  const brand = useShownBrand();
+  const brandIcon = brand ? (brand.iconUrl ?? brand.logoUrl) : null;
   return (
     <header className="viewer-header">
       {onBack && (
@@ -37,6 +41,7 @@ export function ViewerHeader({
           <Icon name="back" />
         </button>
       )}
+      {brandIcon && <img className="viewer-brand-icon" src={brandIcon} alt={brand!.name} data-testid="viewer-brand" />}
       <div className="titles">
         <h1 data-testid="viewer-facility">{mapName}</h1>
         <span className="muted small">

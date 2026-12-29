@@ -1,4 +1,5 @@
 import { useTr } from '../i18n/appText';
+import { useBrandText } from '../ui/brandContext';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '../home/AppHeader';
 import {
@@ -45,6 +46,7 @@ export function TrainingPage({
   own?: CourseKey;
 }) {
   const t = useTr();
+  const brandText = useBrandText();
   const found = findLesson(part);
   // A manager's video is not shown to employees, even from an old link: they get their own course.
   const lesson = found && (own === 'managers' || found.course === own) ? found : undefined;
@@ -58,7 +60,7 @@ export function TrainingPage({
       <AppHeader nav={nav}>{account}</AppHeader>
       <main className="home-main training" data-testid="training-page">
         <div className="page-head">
-          <h2>{t('Bergeron Maps University')}</h2>
+          <h2>{brandText(t('Bergeron Maps University'))}</h2>
         </div>
         {own === 'managers' && !lesson && <CourseTabs current={course} />}
         {lesson ? (
