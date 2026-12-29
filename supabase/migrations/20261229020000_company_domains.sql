@@ -10,11 +10,11 @@
 --     signed in yet. It answers only for a company with white-label on.
 
 alter table public.company_branding
-  add column domain text unique
+  add column if not exists domain text unique
     check (domain is null or (domain ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$' and char_length(domain) <= 253
       and domain !~ '(^|\.)bergeronmaps\.com$')),
-  add column domain_live boolean not null default false,
-  add column domain_checked_at timestamptz;
+  add column if not exists domain_live boolean not null default false,
+  add column if not exists domain_checked_at timestamptz;
 
 -- Admins only: set or clear a company's address. A new address starts as not live.
 create or replace function public.admin_set_company_domain(p_company uuid, p_domain text)
@@ -45,7 +45,7 @@ revoke all on function public.admin_set_company_domain(uuid, text) from public, 
 grant execute on function public.admin_set_company_domain(uuid, text) to authenticated;
 
 -- The brand for the sign-in screen on a company's own address.
-create function public.get_domain_brand(p_host text)
+create or replace function public.get_domain_brand(p_host text)
 returns table (company_name text, display_name text, logo_path text, icon_path text, brand_color text, bar_color text)
 language sql stable security definer set search_path = public as $$
   select c.name, b.display_name, b.logo_path, b.icon_path, b.brand_color, b.bar_color
