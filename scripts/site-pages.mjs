@@ -682,13 +682,13 @@ function aboutPage() {
   });
 }
 
-/** The accessibility statement: what the app supports, what it doesn't yet, and who to tell. */
+/** The accessibility statement: what the app supports, its limits, and who to tell. */
 function accessibilityPage() {
   const li = (items) => items.map((t) => `<li>${t}</li>`).join('\n            ');
   return page({
     path: 'accessibility/',
     title: 'Accessibility | Bergeron Maps',
-    desc: 'How Bergeron Maps supports keyboard, screen reader and phone users, what we are still working on, and how to report a problem.',
+    desc: 'How Bergeron Maps supports keyboard, screen reader and phone users, the limits of the software, and how to report a problem.',
     main: `
     <section class="bg-ink text-white">
       <div class="wrap pb-14 pt-16 lg:pt-24">
@@ -715,10 +715,9 @@ function accessibilityPage() {
           </ul>
         </div>
         <div class="lg:col-span-5 lg:col-start-8">
-          <h2 class="h2">What we&rsquo;re still working on</h2>
+          <h2 class="h2">Our limits as a software</h2>
           <ul class="mt-8 list-disc space-y-3 pl-5 text-lg text-ink/80">
             ${li([
-              'In the editor, freehand drawing (dragging out a shape or a road) needs a mouse, pen or finger. Objects and rows of spaces can be added, picked, moved, sized and renamed from the keyboard.',
               'The map drawing itself can&rsquo;t be described in full by a screen reader. Search and the list view cover what&rsquo;s on it.',
               'Maps are drawn by each site&rsquo;s own managers, so names and labels are only as clear as they make them.',
             ])}
