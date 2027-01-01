@@ -2,10 +2,10 @@
 // customer who would rather pay by invoice than on Stripe's Checkout page (a phone sale, a
 // manager who needs approval, a bank transfer).
 //
-//   POST /api/send-invoice {company, name, email, locations, term, dueDays, businessType}
+//   POST /api/send-invoice {company, name, email, locations, term, billing, dueDays, businessType}
 //
 // It sells exactly what Checkout sells: the setup fee per location now, then the monthly fee per
-// location. Stripe makes one subscription for the monthly fee, starting with a 30-day trial, and
+// location (or the yearly fee, for a customer who pays annually, see BILLING in orders.js). Stripe makes one subscription for the monthly fee, starting with a 30-day trial, and
 // puts the setup fees on its first invoice, which Stripe emails to the customer with a Pay
 // button. Nothing opens until that invoice is paid. Then the webhook (invoice.paid, see
 // invoicePaid below and accountChange in accounts.js) opens or adds to the account like a paid
@@ -17,7 +17,7 @@
 import { ORIGIN, EMAIL, reply } from './shared.js';
 import { overVisitorLimit } from './limits.js';
 import { stripeCall, StripeError } from './stripe-api.js';
-import { MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, findCustomerByEmail, readBusinessType } from './orders.js';
+import { MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, findCustomerByEmail, planPrice, readBilling, readBusinessType } from './orders.js';
 
 export const INVOICE_SOURCE = 'admin-invoice';
 // Invoices may be bigger than self-serve orders: the admin has spoken with the customer.
@@ -39,8 +39,10 @@ export function readInvoice(data) {
     return `Locations must be from 1 to ${MAX_INVOICE_LOCATIONS}`;
   if (term !== 6 && term !== 12) return 'Choose a 6 or 12 month term';
   if (!DUE_DAYS.includes(dueDays)) return `Due in ${DUE_DAYS.join(', ')} days`;
+  const billing = readBilling(data.billing, term);
+  if (billing !== 'monthly' && billing !== 'annual') return billing;
   const requestId = String(data.requestId || '').replace(/[^\w-]/g, '').slice(0, 64);
-  return { company, name, email, locations, term, dueDays, businessType: readBusinessType(data.businessType), requestId };
+  return { company, name, email, locations, term, billing, dueDays, businessType: readBusinessType(data.businessType), requestId };
 }
 
 /** True when the signed-in person behind `token` is a Bergeron Maps admin (is_platform_admin). */
@@ -54,11 +56,14 @@ export async function isAdmin(env, send, token) {
   return res.ok && (await res.json().catch(() => false)) === true;
 }
 
-/** The subscription that carries the invoice: monthly fee from day 30, setup fees on the first invoice. */
-export function invoiceSubscriptionForm({ customer, setupPrice, monthlyPrice, order, existing }) {
+/**
+ * The subscription that carries the invoice: monthly (or yearly) fee from day 30, setup fees on the
+ * first invoice. `recurringPrice` is the monthly or the yearly price (planPrice in orders.js).
+ */
+export function invoiceSubscriptionForm({ customer, setupPrice, recurringPrice, order, existing }) {
   const form = new URLSearchParams({
     customer,
-    'items[0][price]': monthlyPrice,
+    'items[0][price]': recurringPrice,
     'items[0][quantity]': String(order.locations),
     'add_invoice_items[0][price]': setupPrice,
     'add_invoice_items[0][quantity]': String(order.locations),
@@ -72,11 +77,11 @@ export function invoiceSubscriptionForm({ customer, setupPrice, monthlyPrice, or
     'payment_settings[save_default_payment_method]': 'on_subscription',
     'expand[]': 'latest_invoice',
     // Shown on the invoice: paying it is how the customer accepts the terms (click-to-accept, per the attorney).
-    description: `Bergeron Maps, ${order.locations} location${order.locations === 1 ? '' : 's'}, ${order.term}-month term paid monthly that renews automatically unless either side gives 30 days' notice. The setup fee is non-refundable. By paying this invoice you agree, for your company, to the Customer Agreement at bergeronmaps.com/customer-agreement/.`,
+    description: `Bergeron Maps, ${order.locations} location${order.locations === 1 ? '' : 's'}, ${order.term}-month term paid ${order.billing === 'annual' ? 'annually' : 'monthly'} that renews automatically unless either side gives 30 days' notice. The setup fee is non-refundable. By paying this invoice you agree, for your company, to the Customer Agreement at bergeronmaps.com/customer-agreement/.`,
   });
   const facts = {
     company: order.company, contact_name: order.name, locations: String(order.locations),
-    term_months: String(order.term), source: INVOICE_SOURCE, order_kind: existing ? 'more_locations' : 'new', business_type: order.businessType,
+    term_months: String(order.term), billing: order.billing, source: INVOICE_SOURCE, order_kind: existing ? 'more_locations' : 'new', business_type: order.businessType,
     contact_email: order.email, terms_version: TERMS_VERSION, terms_accepted: 'by paying the invoice',
   };
   for (const [k, v] of Object.entries(facts)) if (v) form.set(`metadata[${k}]`, v);
@@ -90,7 +95,7 @@ export async function sendInvoice(request, env, send = fetch) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return reply(401, { success: false, error: 'Sign in first' });
   if (await overVisitorLimit(env, request, 'send-invoice')) return reply(429, { success: false, error: 'Too many tries at once. Wait a minute.' });
-  const setupPrice = (env.STRIPE_SETUP_PRICE || '').trim(), monthlyPrice = (env.STRIPE_MONTHLY_PRICE || '').trim();
+  const setupPrice = (env.STRIPE_SETUP_PRICE || '').trim(), monthlyPrice = planPrice(env, 'monthly');
   if (!(env.STRIPE_SECRET_KEY || '').trim() || !setupPrice || !monthlyPrice || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY)
     return reply(503, { success: false, error: 'Stripe is not set up yet' });
   // Like Checkout, a live key only sells once Kegan turns sales on (CHECKOUT_LIVE=true).
@@ -100,6 +105,8 @@ export async function sendInvoice(request, env, send = fetch) {
   try { data = JSON.parse((await request.text()).slice(0, 4000)); } catch { return reply(400, { success: false, error: 'Bad request' }); }
   const order = readInvoice(data);
   if (typeof order === 'string') return reply(400, { success: false, error: order });
+  const recurringPrice = planPrice(env, order.billing);
+  if (!recurringPrice) return reply(503, { success: false, error: 'Paying annually is not set up yet: add STRIPE_ANNUAL_PRICE in Cloudflare' });
   if (!(await isAdmin(env, send, token))) return reply(403, { success: false, error: 'Only Bergeron Maps admins can send invoices' });
 
   // The same button pressed twice (a slow connection) must not send two invoices.
@@ -111,7 +118,7 @@ export async function sendInvoice(request, env, send = fetch) {
       name: order.company, email: order.email, 'metadata[contact_name]': order.name,
     }, key('customer'))).id;
     subscription = await stripeCall(env, send, 'POST', '/subscriptions',
-      invoiceSubscriptionForm({ customer, setupPrice, monthlyPrice, order, existing }), key('subscription'));
+      invoiceSubscriptionForm({ customer, setupPrice, recurringPrice, order, existing }), key('subscription'));
     const draft = subscription.latest_invoice;
     const id = typeof draft === 'string' ? draft : draft?.id;
     if (!id) throw new StripeError(500, 'Stripe made no invoice');
@@ -145,25 +152,26 @@ export function invoicePaid(invoice) {
 }
 
 /**
- * Once the first invoice is paid: the first monthly charge moves to 30 days after the payment
- * (Kegan's rule), and later charges come off the saved card or bank account. If the customer paid
- * some way Stripe can't charge again (a check marked paid by hand), the subscription keeps emailing
- * an invoice each month. Answers one line for the order email.
+ * Once the first invoice is paid: the first monthly (or annual) charge moves to 30 days after the
+ * payment (Kegan's rule), and later charges come off the saved card or bank account. If the
+ * customer paid some way Stripe can't charge again (a check marked paid by hand), the subscription
+ * keeps emailing an invoice for each charge. Answers one line for the order email.
  */
-export async function startMonthly(env, send, { subscription, paidAt }) {
+export async function startMonthly(env, send, { subscription, paidAt, annual = false }) {
   const firstCharge = paidAt + MONTHLY_STARTS_AFTER_DAYS * 86400;
+  const which = annual ? 'annual' : 'monthly', each = annual ? 'year' : 'month';
   try {
     await stripeCall(env, send, 'POST', `/subscriptions/${subscription}`, { trial_end: String(firstCharge), proration_behavior: 'none' });
   } catch (e) {
     if (!(e instanceof StripeError)) throw e;
-    return `Could not move the first monthly charge (${e.message}). Check the subscription in Stripe`;
+    return `Could not move the first ${which} charge (${e.message}). Check the subscription in Stripe`;
   }
   const date = new Date(firstCharge * 1000).toDateString();
   try {
     await stripeCall(env, send, 'POST', `/subscriptions/${subscription}`, { collection_method: 'charge_automatically' });
-    return `First monthly charge ${date}, then automatic`;
+    return `First ${which} charge ${date}, then automatic`;
   } catch (e) {
     if (!(e instanceof StripeError)) throw e;
-    return `First monthly charge ${date}. No saved card or bank account, so Stripe will email them an invoice each month`;
+    return `First ${which} charge ${date}. No saved card or bank account, so Stripe will email them an invoice each ${each}`;
   }
 }

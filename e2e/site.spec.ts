@@ -83,3 +83,53 @@ test('the purchase page step bar fits phones and small tablets on every step, Ag
     expect(await sideways(), `Agreements step at ${width}px`).toBeLessThanOrEqual(0);
   }
 });
+
+test('Pay annually shows only once it is set up, is for 12-month terms, and goes with the order', async ({ page }) => {
+  await page.route(/\/get-your-map\/(page\.(js|css)|agreements\.json)$/, (r) =>
+    r.fulfill({ path: `site${new URL(r.request().url()).pathname}` }),
+  );
+  let annual = false;
+  await page.route('**/api/checkout-options', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, annual }) }),
+  );
+  let quoteBody = '';
+  await page.route('**/api/quote', (r) => {
+    quoteBody = r.request().postData() || '';
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
+  });
+
+  // Not set up yet: monthly only, nothing to choose.
+  await page.goto('/site/get-your-map/index.html?n=2');
+  await expect(page.locator('#s1 .o-month').first()).toHaveText('$1,000 a month');
+  await expect(page.locator('#pay-q')).toBeHidden();
+
+  annual = true;
+  await page.goto('/site/get-your-map/index.html?n=2');
+  await expect(page.locator('#pay-q')).toBeVisible();
+  await page.locator('input[name=pay][value=annual]').check();
+  await expect(page.locator('#s1 .o-month').first()).toHaveText('$12,000 a year');
+  await expect(page.locator('#s2 .o-paid')).toHaveText(
+    'The fee for each year of the term is paid up front, once a year.',
+  );
+
+  // A 6-month term can only be paid monthly.
+  await page.locator('input[name=term][value="6"]').check();
+  await expect(page.locator('input[name=pay][value=annual]')).toBeDisabled();
+  await expect(page.locator('#s1 .o-month').first()).toHaveText('$1,000 a month');
+  await expect(page.locator('#pay-hint')).toHaveText('Paying annually is for 12-month terms.');
+
+  // Back to 12 months keeps the buyer's choice, and the quote carries it.
+  await page.locator('input[name=term][value="12"]').check();
+  await expect(page.locator('#s1 .o-month').first()).toHaveText('$12,000 a year');
+  await page.click('#quote');
+  await expect(page.locator('#quote-box .o-then')).toHaveText('Then annually');
+  await page.fill('#q-em', 'pat@example.com');
+  await page.click('#q-send');
+  await expect(page.locator('#q-done-title')).toHaveText('Quote sent');
+  expect(JSON.parse(quoteBody)).toMatchObject({ locations: 2, term: 12, billing: 'annual' });
+
+  // A quote link reopens the order paid annually.
+  await page.goto('/site/get-your-map/index.html?n=1&term=12&pay=annual');
+  await expect(page.locator('#s1 .o-month').first()).toHaveText('$6,000 a year');
+  await expect(page.locator('input[name=pay][value=annual]')).toBeChecked();
+});

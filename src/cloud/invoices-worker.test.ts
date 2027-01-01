@@ -24,6 +24,7 @@ const ORDER = {
   email: 'pat@example.com',
   locations: 3,
   term: 12,
+  billing: 'monthly',
   dueDays: 14,
   businessType: 'valet',
   requestId: 'req-1',
@@ -82,7 +83,7 @@ describe('the invoice form', () => {
     const f = invoiceSubscriptionForm({
       customer: 'cus_1',
       setupPrice: 'price_s',
-      monthlyPrice: 'price_m',
+      recurringPrice: 'price_m',
       order: ORDER,
       existing: null,
     });
@@ -106,7 +107,7 @@ describe('the invoice form', () => {
     const more = invoiceSubscriptionForm({
       customer: 'cus_1',
       setupPrice: 's',
-      monthlyPrice: 'm',
+      recurringPrice: 'm',
       order: ORDER,
       existing: 'cus_1',
     });
@@ -227,8 +228,9 @@ describe('a paid invoice', () => {
       term: 12,
       businessType: 'valet',
       leadSource: 'invoice',
+      annual: false,
     });
-    expect(change.startMonthly).toEqual({ subscription: 'sub_9', paidAt: 1800000000 });
+    expect(change.startMonthly).toEqual({ subscription: 'sub_9', paidAt: 1800000000, annual: false });
     const note = describeEvent(PAID);
     expect(note.title).toBe('Invoice paid: Company');
     expect(note.link).toBe('https://dashboard.stripe.com/test/invoices/in_1');

@@ -1,11 +1,12 @@
 import { msg, tn, tr } from '../i18n/appText';
-import { MONTHLY_FEE_CENTS, SETUP_FEE_CENTS, money } from './billing';
+import { MONTHLY_FEE_CENTS, SETUP_FEE_CENTS, YEARLY_FEE_CENTS, money } from './billing';
 
 /**
  * New sale in All accounts: an admin selling in person or over the phone fills in the order once,
  * then either opens Stripe's payment page right there ("Take payment now", the same Checkout as
  * the purchase page) or has Stripe email the customer an invoice ("Email an invoice",
- * worker/invoices.js). Either way, paying opens the account and starts the normal monthly plan.
+ * worker/invoices.js). Either way, paying opens the account and starts the normal plan, paid
+ * monthly or, on a 12-month term, annually.
  */
 export interface SaleForm {
   company: string;
@@ -13,6 +14,8 @@ export interface SaleForm {
   email: string;
   locations: string;
   term: '6' | '12';
+  /** How they pay the term. Paying annually is for 12-month terms only (saleBilling). */
+  billing: SaleBilling;
   businessType: string;
   dueDays: string;
   /** The customer read the Customer Agreement and agreed (needed to take payment on this device). */
@@ -20,6 +23,12 @@ export interface SaleForm {
 }
 
 export type SaleWay = 'checkout' | 'invoice';
+export type SaleBilling = 'monthly' | 'annual';
+
+/** How the sale is paid: annually only on a 12-month term (readBilling in worker/orders.js), otherwise monthly. */
+export function saleBilling(form: SaleForm): SaleBilling {
+  return form.term === '12' && form.billing === 'annual' ? 'annual' : 'monthly';
+}
 
 /** The purchase page's business types (worker/orders.js BUSINESS_TYPES), in the order it shows them. */
 export const SALE_BUSINESS_TYPES: [string, string][] = [
@@ -42,6 +51,7 @@ export const EMPTY_SALE: SaleForm = {
   email: '',
   locations: '1',
   term: '12',
+  billing: 'monthly',
   businessType: '',
   dueDays: '14',
   agreed: false,
@@ -80,6 +90,12 @@ export function saleSummary(form: SaleForm): string {
   const what = tn(n, '{n} location on a {term}-month term', '{n} locations on a {term}-month term', {
     term: form.term,
   });
+  if (saleBilling(form) === 'annual')
+    return tr('{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.', {
+      what,
+      setup: money(n * SETUP_FEE_CENTS),
+      yearly: money(n * YEARLY_FEE_CENTS),
+    });
   return tr('{what}: {setup} setup (non-refundable), then {monthly} a month starting 30 days after they pay.', {
     what,
     setup: money(n * SETUP_FEE_CENTS),
@@ -95,6 +111,7 @@ export function checkoutBody(form: SaleForm) {
     email: form.email.trim(),
     locations: saleLocations(form),
     term: Number(form.term),
+    billing: saleBilling(form),
     businessType: form.businessType,
     returnPath: '/get-your-map/',
     source: { source: 'in-person sale' },
@@ -110,6 +127,7 @@ export function invoiceBody(form: SaleForm, requestId: string) {
     email: form.email.trim(),
     locations: saleLocations(form),
     term: Number(form.term),
+    billing: saleBilling(form),
     businessType: form.businessType,
     dueDays: Number(form.dueDays),
     requestId,
@@ -127,6 +145,11 @@ export function invoiceSentNote(form: SaleForm, number: string, amountDue: numbe
           amount: money(amountDue),
           email: form.email.trim(),
         });
+  if (saleBilling(form) === 'annual')
+    return tr(
+      '{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.',
+      { sent, days: form.dueDays },
+    );
   return tr(
     '{sent}, due in {days} days. The account opens as soon as it’s paid, and the monthly charge starts 30 days after that.',
     { sent, days: form.dueDays },

@@ -10,6 +10,8 @@ import { customerLanguage, letter, heading, para, small, summary } from './email
 /** List prices (Kegan, 2026-11-23). Stripe charges the prices stored in Stripe; these are for the quote. */
 export const SETUP = 2500;
 export const MONTHLY = 500;
+/** Paying annually is 12 monthly fees in one charge (no discount), for 12-month terms (BILLING in orders.js). */
+export const YEARLY = MONTHLY * 12;
 /** The purchase page's limits: 1 to 20 locations, (site/get-your-map/page.js). */
 const MAX = 20;
 const TERMS = ['6', '12'];
@@ -23,18 +25,22 @@ export function readQuote(data) {
   const site = String(data?.site ?? '');
   const email = String(data?.email ?? '').trim();
   if (!Number.isInteger(n) || n < 1 || n > MAX || !TERMS.includes(term) || !Object.hasOwn(KINDS, site) || !EMAIL.test(email) || email.length > 200) return null;
+  // Only a 12-month term may be paid annually; anything else quotes monthly.
+  const annual = data?.billing === 'annual' && term === '12';
   const text = (k) => String(data?.[k] ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
   // The language of the page the visitor read (only one of the app's, so nothing they typed reaches the email).
   const lang = customerLanguage(data?.lang).code;
-  return { n, term, site, email, name: text('name'), company: text('company'), lang };
+  return { n, term, annual, site, email, name: text('name'), company: text('company'), lang };
 }
 
 /** The quote's lines in a language (customerLanguage), shared by both emails so they always match. */
-export function quoteLines({ n, term }, L = customerLanguage('en')) {
-  const q = L.words.quote;
+export function quoteLines({ n, term, annual = false }, L = customerLanguage('en')) {
+  const q = L.words.quote, a = L.words.annual;
   return [
     [q.setup(n, L.dollars(SETUP)), q.oneTime(L.dollars(SETUP * n))],
-    [q.monthly, q.monthlyValue(L.words.perMonth(L.dollars(MONTHLY * n)))],
+    annual
+      ? [a.quoteLabel, a.quoteValue(a.perYear(L.dollars(YEARLY * n)))]
+      : [q.monthly, q.monthlyValue(L.words.perMonth(L.dollars(MONTHLY * n)))],
     [q.term, q.termValue(Number(term))],
     [q.due, L.dollars(SETUP * n)],
   ];
@@ -80,7 +86,7 @@ export async function quote(request, env, send = fetch) {
   if (!env.RESEND_API_KEY) return reply(503, { success: false, error: 'Not set up' });
   if (await overFormLimit(env, request, 'quote', send)) return reply(429, { success: false, error: 'Too many requests' });
 
-  const link = `${origin}/get-your-map/?n=${q.n}&term=${q.term}&site=${q.site}`;
+  const link = `${origin}/get-your-map/?n=${q.n}&term=${q.term}&site=${q.site}${q.annual ? '&pay=annual' : ''}`;
   const text = quoteLines(q).map(([k, v]) => `${k}: ${v}`).join('\n');
   const sent = await sendEmail(env, send, {
     to: [q.email],

@@ -1,7 +1,8 @@
 // What goes on a Stripe Checkout page for an order, shared by the purchase page (POST /api/checkout
 // in stripe.js) and the app's Billing page, where the account lead buys more locations
 // (POST /api/add-locations in billing.js). Both sell the same thing: the setup fee per location
-// today and the monthly fee per location starting 30 days later.
+// today and the monthly fee per location starting 30 days later, or, for a buyer who pays
+// annually, the yearly fee per location on that same day.
 
 import { stripeCall } from './stripe-api.js';
 
@@ -35,6 +36,33 @@ export function readAgreements(value) {
   if (keys.size !== all.length || !all.every((k) => keys.has(k))) return null;
   return all.map((k) => `${k} ${AGREEMENTS[k]}`).join(', ');
 }
+/**
+ * How a buyer pays for the term (Kegan, 2027-01-01, "Pay annually"): every month, or once a year.
+ * Paying annually is for 12-month terms only and costs exactly 12 monthly fees (no discount: Kegan's
+ * rule). The yearly charge comes on the day the first monthly one would have, 30 days after setup,
+ * and again each time the term renews. It needs the STRIPE_ANNUAL_PRICE secret; until that is set,
+ * the purchase page doesn't offer it (GET /api/checkout-options).
+ */
+export const BILLING = ['monthly', 'annual'];
+
+/** The way to pay asked for, 'monthly' when none was, or an error message to show. */
+export function readBilling(value, term) {
+  const billing = value == null || value === '' ? 'monthly' : String(value);
+  if (!BILLING.includes(billing)) return 'Choose to pay monthly or annually';
+  if (billing === 'annual' && term !== 12) return 'Paying annually is for 12-month terms';
+  return billing;
+}
+
+/** The Stripe price for the recurring fee, by way of paying, or '' when that secret is empty. */
+export function planPrice(env, billing) {
+  return ((billing === 'annual' ? env.STRIPE_ANNUAL_PRICE : env.STRIPE_MONTHLY_PRICE) || '').trim();
+}
+
+/** True when a Stripe subscription charges once a year (its recurring price is yearly). */
+export function paysAnnually(subscription) {
+  return (subscription?.items?.data || []).some((i) => i.price?.recurring?.interval === 'year');
+}
+
 // Bigger orders go through a conversation first (the assisted path in the sales plan).
 export const MAX_LOCATIONS = 20;
 // Tags these Checkout pages in the Stripe Dashboard so this flow can be told apart from others.
@@ -77,17 +105,18 @@ export async function findCustomerByEmail(env, send, email) {
 
 /**
  * The Checkout form for `locations` locations. `customer` (an existing Stripe customer) or `email`
- * (a new one) says who pays; `facts` are copied onto the Checkout page and the subscription, so
- * either can be traced back; `note` is the line shown above the Pay button.
+ * (a new one) says who pays; `recurringPrice` is the monthly or the yearly price (planPrice);
+ * `facts` are copied onto the Checkout page and the subscription, so either can be traced back;
+ * `note` is the line shown above the Pay button.
  */
-export function checkoutForm({ setupPrice, monthlyPrice, locations, customer, email, facts, note, successUrl, cancelUrl }) {
+export function checkoutForm({ setupPrice, recurringPrice, locations, customer, email, facts, note, successUrl, cancelUrl }) {
   const form = new URLSearchParams({
     mode: 'subscription',
     'line_items[0][price]': setupPrice,
     'line_items[0][quantity]': String(locations),
-    'line_items[1][price]': monthlyPrice,
+    'line_items[1][price]': recurringPrice,
     'line_items[1][quantity]': String(locations),
-    // The monthly price waits 30 days; the one-time setup price is charged today.
+    // The monthly (or yearly) price waits 30 days; the one-time setup price is charged today.
     'subscription_data[trial_period_days]': String(MONTHLY_STARTS_AFTER_DAYS),
     billing_address_collection: 'required',
     'phone_number_collection[enabled]': 'true',

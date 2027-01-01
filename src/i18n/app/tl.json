@@ -1911,5 +1911,15 @@
   "Small logo (icon)": "Maliit na logo (icon)",
   "Upload small logo": "Mag-upload ng maliit na logo",
   "A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.": "Isang parisukat na bersyon ng logo ng inyong kumpanya, para sa tab ng browser at home screen ng phone. Kung lalaktawan ito, ang logo ninyo ang gagamitin.",
-  "Company logo": "Logo ng kumpanya"
+  "Company logo": "Logo ng kumpanya",
+  "Your first month is free. Your first annual payment is on {day}.": "Libre ang unang buwan mo. Ang unang taunang bayad ay sa {day}.",
+  "{locations}, {price} a year each": "{locations}, {price} bawat taon ang bawat isa",
+  "Annual total": "Kabuuan bawat taon",
+  "{n} more location: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "{n} pang lokasyon: {setup} ngayon para sa setup (hindi maibabalik), saka {yearly} bawat taon mula {starts}.",
+  "{n} more locations: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "{n} pang lokasyon: {setup} ngayon para sa setup (hindi maibabalik), saka {yearly} bawat taon mula {starts}.",
+  "{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.": "{what}: {setup} na setup (hindi maibabalik), pagkatapos ay {yearly} kada taon simula 30 araw pagkatapos nilang magbayad.",
+  "{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.": "{sent}, due sa loob ng {days} araw. Magbubukas ang account sa sandaling mabayaran ito, at sisingilin ang taunang bayad pagkalipas ng 30 araw.",
+  "How they pay": "Paano sila magbabayad",
+  "Pay monthly": "Buwanang bayad",
+  "Pay annually": "Taunang bayad"
 }

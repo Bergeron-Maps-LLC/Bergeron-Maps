@@ -27,6 +27,7 @@ export function abandonedReminder(session) {
   const n = Number(m.locations);
   if (Number.isInteger(n) && n >= 1) q.set('n', String(n));
   if (m.term_months === '6' || m.term_months === '12') q.set('term', m.term_months);
+  if (m.billing === 'annual') q.set('pay', 'annual');
   const kind = readBusinessType(m.business_type);
   if (kind) q.set('site', kind);
   const query = q.toString();

@@ -1,9 +1,11 @@
 // Get Your Map Now payments through Stripe Checkout. Setup and steps: docs/STRIPE.md.
 //
-//   POST /api/checkout        {company, name, email, locations, term}: starts a Stripe Checkout page
-//                             and answers {url} to send the buyer to. One subscription with the
-//                             setup fee charged today and the monthly fee starting 30 days later,
-//                             both times the number of locations.
+//   POST /api/checkout        {company, name, email, locations, term, billing}: starts a Stripe
+//                             Checkout page and answers {url} to send the buyer to. One subscription
+//                             with the setup fee charged today and the monthly fee (or, with
+//                             billing 'annual', the yearly fee) starting 30 days later, both times
+//                             the number of locations.
+//   GET  /api/checkout-options which ways to pay the purchase page may offer: {annual}.
 //   POST /api/stripe-webhook  Stripe's signed events: emails the company inbox about new orders,
 //                             unfinished checkouts, failed payments, cancellations, refunds and
 //                             disputes.
@@ -13,7 +15,7 @@
 // Resend calls in index.js: the Worker stays dependency-free and every call is easy to fake in
 // the tests. The secret values live only in Cloudflare (Worker → Settings → Variables and
 // Secrets): STRIPE_SECRET_KEY (a restricted key), STRIPE_WEBHOOK_SECRET, STRIPE_SETUP_PRICE,
-// STRIPE_MONTHLY_PRICE.
+// STRIPE_MONTHLY_PRICE, and STRIPE_ANNUAL_PRICE for buyers who pay annually.
 
 import { matchLanguage } from '../src/i18n/languages.ts';
 import { INBOX, ORIGIN, EMAIL, reply, esc, shell, button, takeDailySend } from './shared.js';
@@ -24,7 +26,7 @@ import { overVisitorLimit } from './limits.js';
 import { abandonedReminder, sendAbandonedReminder } from './abandoned.js';
 import { addTermToInvoice } from './term.js';
 import { eventHandled, markEventHandled } from './events.js';
-import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, checkoutForm, readAgreements, findCustomerByEmail, readBusinessType, readLeadSource, BUSINESS_TYPES } from './orders.js';
+import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, TERMS_VERSION, checkoutForm, readAgreements, readBilling, planPrice, findCustomerByEmail, readBusinessType, readLeadSource, BUSINESS_TYPES } from './orders.js';
 
 const STRIPE_API = 'https://api.stripe.com/v1';
 export { STRIPE_VERSION, MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS };
@@ -72,6 +74,10 @@ export async function checkout(request, env, send = fetch) {
   try { data = JSON.parse(text); } catch { return reply(400, { success: false, error: 'Bad request' }); }
   const order = readOrder(data);
   if (typeof order === 'string') return reply(400, { success: false, error: order });
+  const recurringPrice = order.billing === 'annual' ? planPrice(env, 'annual') : monthlyPrice;
+  // The page only offers paying annually once this is set (checkoutOptions), so this is a setup mistake.
+  if (!recurringPrice.startsWith('price_'))
+    return reply(503, { success: false, error: 'Not set up: STRIPE_ANNUAL_PRICE must be a price ID (price_...)' });
 
   const back = `${origin}${order.returnPath}`;
   // A buyer whose email already has a Stripe customer (they bought before) pays as that customer, so the
@@ -88,13 +94,15 @@ export async function checkout(request, env, send = fetch) {
   }
   if (existing && !(await isAdmin(env, send, bearer(request)))) return reply(409, { success: false, error: ALREADY_A_CUSTOMER });
   const form = checkoutForm({
-    setupPrice, monthlyPrice, locations: order.locations, customer: existing, email: order.email,
-    note: `${order.term}-month term, paid monthly, that renews automatically unless either side gives 30 days' notice before it ends. Today you pay the one-time setup fee, which is non-refundable. The monthly fee starts ${MONTHLY_STARTS_AFTER_DAYS} days from today.`,
+    setupPrice, recurringPrice, locations: order.locations, customer: existing, email: order.email,
+    note: order.billing === 'annual'
+      ? `${order.term}-month term, paid annually, that renews automatically unless either side gives 30 days' notice before it ends. Today you pay the one-time setup fee, which is non-refundable. The annual fee is charged ${MONTHLY_STARTS_AFTER_DAYS} days from today, and again each year the term renews.`
+      : `${order.term}-month term, paid monthly, that renews automatically unless either side gives 30 days' notice before it ends. Today you pay the one-time setup fee, which is non-refundable. The monthly fee starts ${MONTHLY_STARTS_AFTER_DAYS} days from today.`,
     successUrl: `${back}?checkout=done&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${back}?checkout=canceled`,
     facts: {
       company: order.company, contact_name: order.name, locations: String(order.locations),
-      term_months: String(order.term), source: 'get-your-map-now', order_kind: existing ? 'more_locations' : 'new',
+      term_months: String(order.term), billing: order.billing, source: 'get-your-map-now', order_kind: existing ? 'more_locations' : 'new',
       business_type: order.businessType, lead_source: order.leadSource, lang: order.lang,
       // The buyer ticked "I agree" on the purchase page (readOrder refuses an order without it).
       terms_version: TERMS_VERSION,
@@ -119,6 +127,16 @@ export async function checkout(request, env, send = fetch) {
   return reply(200, { success: true, url: session.url });
 }
 
+/**
+ * GET /api/checkout-options. Which ways to pay the purchase page may offer: paying annually only
+ * once the yearly price is set in Cloudflare (STRIPE_ANNUAL_PRICE), so a buyer is never offered a
+ * choice that would fail at Stripe.
+ */
+export function checkoutOptions(request, env) {
+  if (request.method !== 'GET') return reply(405, { success: false, error: 'GET only' });
+  return reply(200, { success: true, annual: planPrice(env, 'annual').startsWith('price_') });
+}
+
 /** Checks the buyer's details. Answers the cleaned order, or an error message to show. */
 export function readOrder(data) {
   if (!data || typeof data !== 'object') return 'Bad request';
@@ -137,12 +155,14 @@ export function readOrder(data) {
   if (locations > MAX_LOCATIONS) return `For more than ${MAX_LOCATIONS} locations, contact us`;
   const term = data.term == null || data.term === '' ? 12 : Number(data.term);
   if (!TERMS.includes(term)) return 'Choose a 6 or 12 month term';
+  const billing = readBilling(data.billing, term);
+  if (billing !== 'monthly' && billing !== 'annual') return billing;
   // Only a page on this same site, so the redirect can't be pointed somewhere else.
   const path = String(data.returnPath || '/get-your-map/');
   const returnPath = /^\/[a-z0-9/_-]*$/i.test(path) && !path.startsWith('//') ? path : '/get-your-map/';
   // The language of the site pages the buyer read, for the emails about this order (one of the app's, or English).
   const lang = matchLanguage(typeof data.lang === 'string' ? data.lang : '') || 'en';
-  return { company, name, email, locations, term, returnPath, lang, agreements, businessType: readBusinessType(data.businessType), leadSource: readLeadSource(data.source) };
+  return { company, name, email, locations, term, billing, returnPath, lang, agreements, businessType: readBusinessType(data.businessType), leadSource: readLeadSource(data.source) };
 }
 
 /** POST /api/stripe-webhook. Answers 200 once handled, so Stripe stops retrying. */
@@ -236,6 +256,9 @@ function sameText(a, b) {
 const money = (cents, currency = 'usd') =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format((cents || 0) / 100);
 
+/** The term and how it's paid, for the team's order emails: "12 months, paid annually". */
+const termLine = (m) => m.term_months && `${m.term_months} months, paid ${m.billing === 'annual' ? 'annually' : 'monthly'}`;
+
 /**
  * What an event means for the business, as {title, rows, link, button}, or null for events the
  * Worker doesn't act on. Only the events listed in docs/STRIPE.md are sent to this endpoint.
@@ -253,7 +276,7 @@ export function describeEvent(event) {
         ['Contact', who(o.customer_details) || m.contact_name],
         ['Phone', o.customer_details?.phone],
         ['Locations', m.locations],
-        ['Term', m.term_months && `${m.term_months} months`],
+        ['Term', termLine(m)],
         ['Paid today', o.amount_total != null && money(o.amount_total, o.currency)],
         ['Business type', BUSINESS_TYPES[m.business_type]],
         ['Lead source', m.lead_source],
@@ -292,7 +315,7 @@ export function describeEvent(event) {
         title: `Invoice paid: ${m.company || o.customer_name || 'a customer'}`,
         rows: [
           ['Company', m.company], ['Contact', who({ name: m.contact_name, email: m.contact_email || o.customer_email })],
-          ['Locations', m.locations], ['Term', m.term_months && `${m.term_months} months`],
+          ['Locations', m.locations], ['Term', termLine(m)],
           ['Paid', money(o.amount_paid, o.currency)], ['Invoice', o.number],
           ['Business type', BUSINESS_TYPES[m.business_type]],
           ['Order', m.order_kind === 'more_locations' && 'More locations for an existing account'],

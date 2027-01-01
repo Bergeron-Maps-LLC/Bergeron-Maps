@@ -3,7 +3,8 @@
 // before it ends. Stripe already bills every month with no end date, so renewing needs no change in
 // Stripe. This file only works out where each subscription is in its term, and tells the customer:
 //
-//   - on every monthly invoice: "Month 4 of 12" and the date the term ends (invoice.created webhook);
+//   - on every monthly invoice: "Month 4 of 12" and the date the term ends (invoice.created webhook),
+//     and on a yearly invoice (a customer who pays annually) the dates the term runs;
 //   - by email: 60 days before the term ends, one week before the 30-day notice deadline, and on
 //     the day a new term starts (the Worker's daily cron).
 //
@@ -17,6 +18,7 @@
 import { INBOX, SUPPORT_EMAIL, esc, sendEmail } from './shared.js';
 import { customerLanguage, letter, heading, para, greeting, supportLink } from './emailParts.js';
 import { stripeCall, StripeError } from './stripe-api.js';
+import { paysAnnually } from './orders.js';
 
 // The Customer Agreement's notice period (16.2).
 export const NOTICE_DAYS = 30;
@@ -134,6 +136,24 @@ export function invoiceTermText(term) {
   };
 }
 
+/**
+ * What a yearly invoice says about the term, for a customer who pays annually: one charge pays the
+ * whole 12-month term. `term` is termOf on the first day the invoice pays for.
+ */
+export function annualInvoiceTermText(term) {
+  const runs = `${dateText(term.begins)} to ${dateText(term.ends)}`;
+  if (term.stops) {
+    return {
+      fields: [['Term', runs], ['Service ends', dateText(term.stops)]],
+      description: `This pays for your ${term.months}-month term, ${runs}. You asked us not to renew it, so your service ends on ${dateText(term.stops)}.`,
+    };
+  }
+  return {
+    fields: [['Term', runs], ['Term ends', dateText(term.ends)]],
+    description: `This pays for your ${term.months}-month term, ${runs}. It renews automatically for another ${term.months} months unless you tell us by ${dateText(term.noticeBy)}. To tell us, email ${SUPPORT_EMAIL}.`,
+  };
+}
+
 /** The subscription an invoice belongs to (newer Stripe versions keep it under parent). */
 const invoiceSubscription = (invoice) => {
   const s = invoice?.parent?.subscription_details?.subscription || invoice?.subscription || '';
@@ -152,11 +172,12 @@ export async function addTermToInvoice(env, send, invoice) {
   if (!id) return false;
   try {
     const subscription = await stripeCall(env, send, 'GET', `/subscriptions/${id}`);
-    // The month the invoice pays for is its line's period (Stripe bills in advance).
+    // The month (or year) the invoice pays for is its line's period (Stripe bills in advance).
     const period = (invoice.lines?.data || []).find((l) => l.period?.end)?.period;
-    const term = termOfInvoice(subscription, period);
+    const annual = paysAnnually(subscription);
+    const term = annual ? period?.start && termOf(subscription, period.start) : termOfInvoice(subscription, period);
     if (!term || term.month < 1) return false;
-    const text = invoiceTermText(term);
+    const text = annual ? annualInvoiceTermText(term) : invoiceTermText(term);
     const form = new URLSearchParams({ description: text.description });
     text.fields.forEach(([name, value], i) => {
       form.set(`custom_fields[${i}][name]`, name);
@@ -171,11 +192,14 @@ export async function addTermToInvoice(env, send, invoice) {
   }
 }
 
-/** The monthly total and number of locations on a subscription, from its monthly price lines. */
+/**
+ * The recurring total (a month's, or a year's for a customer who pays annually) and number of
+ * locations on a subscription, from its recurring price lines.
+ */
 function plan(subscription) {
   const items = (subscription?.items?.data || []).filter((i) => i.price?.recurring);
   return {
-    monthly: items.reduce((n, i) => n + (i.price.unit_amount || 0) * (i.quantity || 1), 0),
+    total: items.reduce((n, i) => n + (i.price.unit_amount || 0) * (i.quantity || 1), 0),
     currency: items[0]?.price?.currency || 'usd',
     locations: items.reduce((n, i) => Math.max(n, i.quantity || 1), 0) || Number(subscription?.metadata?.locations) || 1,
   };
@@ -206,12 +230,13 @@ export function termNoticeFor(subscription, now = Date.now()) {
 function termEmail(kind, term, subscription, to, at) {
   const L = customerLanguage(subscription.metadata?.lang);
   const w = L.words;
-  const { monthly, currency, locations } = plan(subscription);
+  const { total, currency, locations } = plan(subscription);
+  const annual = paysAnnually(subscription);
   const facts = {
     company: esc(subscription.metadata?.company || subscription.customer?.name || w.order.company),
     where: esc(w.locations(locations)),
     months: term.months,
-    price: esc(w.perMonth(L.money(monthly, currency))),
+    price: esc((annual ? w.annual.perYear : w.perMonth)(L.money(total, currency))),
     ends: esc(L.date(term.ends)),
     noticeBy: esc(L.date(term.noticeBy)),
     begins: esc(L.date(term.begins)),
@@ -223,7 +248,7 @@ function termEmail(kind, term, subscription, to, at) {
   const subject = x.subject(facts);
   const body = `${heading(esc(x.heading(facts)))}
 ${greeting(w, subscription.metadata?.contact_name)}
-${x.lines(facts).map(para).join('\n')}`;
+${termLines(x, kind, facts, annual, w).map(para).join('\n')}`;
   return {
     to: [to],
     // The team sees the renewal reminders too, so they can call the customer before the deadline.
@@ -231,6 +256,16 @@ ${x.lines(facts).map(para).join('\n')}`;
     subject,
     ...letter(L, { preview: subject, body }),
   };
+}
+
+/**
+ * The email's sentences. A renewal email to a customer who pays annually says the yearly invoice has
+ * the term's dates, instead of the monthly invoices counting the months left.
+ */
+function termLines(x, kind, facts, annual, w) {
+  const lines = x.lines(facts);
+  if (annual && kind === 'renewed') lines[1] = w.annual.renewedPrice(facts);
+  return lines;
 }
 
 /** The daily run: sends the term emails that are due. Answers how many were sent. */

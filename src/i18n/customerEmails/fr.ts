@@ -144,6 +144,16 @@ export const fr: CustomerWords = {
     button: 'Terminer votre commande',
     onlyOnce: 'C’est le seul rappel que nous enverrons pour cette commande.',
   },
+  annual: {
+    perYear: (amount) => `${amount} par an`,
+    contractValue: (m) => `${m} mois, payé chaque année`,
+    fee: 'Frais annuels',
+    couldNot: (amount, company) =>
+      `Nous n’avons pas pu prélever le paiement annuel de ${amount} pour le service Bergeron Maps de ${company}.`,
+    renewedPrice: (f) => `Le prix reste ${f.price}. Votre facture annuelle indique les dates de la nouvelle durée.`,
+    quoteLabel: 'Service annuel',
+    quoteValue: (perYear) => `${perYear}, à partir de 30 jours après le paiement de la mise en place`,
+  },
   quote: {
     subject: 'Votre devis Bergeron Maps',
     preview: 'Voici le devis demandé, avec un lien pour commander.',

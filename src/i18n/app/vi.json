@@ -1911,5 +1911,15 @@
   "Small logo (icon)": "Logo nhỏ (biểu tượng)",
   "Upload small logo": "Tải lên logo nhỏ",
   "A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.": "Phiên bản vuông của logo công ty, dùng cho tab trình duyệt và màn hình chính của điện thoại. Nếu bỏ qua, logo của bạn sẽ được dùng.",
-  "Company logo": "Logo công ty"
+  "Company logo": "Logo công ty",
+  "Your first month is free. Your first annual payment is on {day}.": "Tháng đầu tiên miễn phí. Khoản thanh toán hằng năm đầu tiên vào {day}.",
+  "{locations}, {price} a year each": "{locations}, mỗi địa điểm {price} một năm",
+  "Annual total": "Tổng mỗi năm",
+  "{n} more location: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "Thêm {n} địa điểm: {setup} hôm nay cho phí thiết lập (không hoàn lại), sau đó {yearly} một năm từ {starts}.",
+  "{n} more locations: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "Thêm {n} địa điểm: {setup} hôm nay cho phí thiết lập (không hoàn lại), sau đó {yearly} một năm từ {starts}.",
+  "{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.": "{what}: phí thiết lập {setup} (không hoàn lại), sau đó {yearly} mỗi năm bắt đầu 30 ngày sau khi họ thanh toán.",
+  "{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.": "{sent}, hạn thanh toán trong {days} ngày. Tài khoản sẽ mở ngay khi thanh toán, và phí hằng năm được thu sau đó 30 ngày.",
+  "How they pay": "Cách thanh toán",
+  "Pay monthly": "Trả theo tháng",
+  "Pay annually": "Trả theo năm"
 }

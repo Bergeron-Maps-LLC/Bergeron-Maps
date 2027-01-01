@@ -1,4 +1,4 @@
-// The daily grace-period reminder (Kegan, 2026-11-24): every day while a monthly payment is
+// The daily grace-period reminder (Kegan, 2026-11-24): every day while a monthly (or annual) payment is
 // overdue, the customer gets an email saying how many of the 10 days are left, with a link to
 // pay, and that the service will stop when they run out. Runs from the Worker's daily cron
 // (wrangler.jsonc "triggers"). Stripe itself retries the card and, after the last retry on day
@@ -7,6 +7,7 @@
 import { esc, sendEmail } from './shared.js';
 import { customerLanguage, letter, heading, para, small, summary, greeting, button } from './emailParts.js';
 import { stripeCall } from './stripe-api.js';
+import { paysAnnually } from './orders.js';
 
 export const GRACE_DAYS = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -38,7 +39,7 @@ export function reminderFor(subscription, now = Date.now()) {
   const started = invoice.status_transitions?.finalized_at || invoice.created;
   const body = `${heading(esc(x.heading(days)))}
 ${greeting(w, subscription.metadata?.contact_name)}
-${para(x.couldNot(esc(amount), `<strong>${esc(company || w.order.company)}</strong>`))}
+${para((paysAnnually(subscription) ? w.annual.couldNot : x.couldNot)(esc(amount), `<strong>${esc(company || w.order.company)}</strong>`))}
 ${para(`<strong>${esc(x.willStop(days))}</strong> ${esc(x.whatStops)}`)}
 ${summary('', [
   [w.order.company, esc(company)],

@@ -1911,5 +1911,15 @@
   "Small logo (icon)": "Ti logo (ikòn)",
   "Upload small logo": "Voye ti logo a",
   "A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.": "Yon vèsyon kare logo konpayi ou, pou onglè navigatè a ak ekran dakèy telefòn nan. Si ou pa mete l, logo ou a sèvi.",
-  "Company logo": "Logo konpayi"
+  "Company logo": "Logo konpayi",
+  "Your first month is free. Your first annual payment is on {day}.": "Premye mwa ou an gratis. Premye peman chak ane a se {day}.",
+  "{locations}, {price} a year each": "{locations}, {price} pa ane chak",
+  "Annual total": "Total pa ane",
+  "{n} more location: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "{n} kote anplis: {setup} jodi a pou konfigirasyon (pa ranbousab), apre sa {yearly} pa ane apati {starts}.",
+  "{n} more locations: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "{n} kote anplis: {setup} jodi a pou konfigirasyon (pa ranbousab), apre sa {yearly} pa ane apati {starts}.",
+  "{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.": "{what}: {setup} pou konfigirasyon (yo pa ranbouse l), apre sa {yearly} chak ane apati 30 jou apre yo peye.",
+  "{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.": "{sent}, pou peye nan {days} jou. Kont lan louvri depi yo peye l, epi frè chak ane a vini 30 jou apre sa.",
+  "How they pay": "Kijan yo peye",
+  "Pay monthly": "Peye chak mwa",
+  "Pay annually": "Peye chak ane"
 }

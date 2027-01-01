@@ -30,6 +30,7 @@ export function accountChange(event) {
           session: o.id || '', customer: o.customer, subscription: o.subscription || '', company: m.company || o.customer_details?.name || 'Company',
           name: m.contact_name || o.customer_details?.name || '', lang: m.lang || '', email: o.customer_details?.email || o.customer_email || '', locations: Number(m.locations) || 1,
           term: term === 6 || term === 12 ? term : null, businessType: m.business_type || '', leadSource: m.lead_source || '',
+          annual: m.billing === 'annual',
         },
       };
     }
@@ -47,8 +48,9 @@ export function accountChange(event) {
           session: o.id || '', customer: o.customer, subscription: paid.subscription, company: m.company || o.customer_name || 'Company',
           name: m.contact_name || o.customer_name || '', lang: m.lang || '', email: m.contact_email || o.customer_email || '', locations: Number(m.locations) || 1,
           term: term === 6 || term === 12 ? term : null, businessType: m.business_type || '', leadSource: 'invoice',
+          annual: m.billing === 'annual',
         },
-        startMonthly: { subscription: paid.subscription, paidAt: paid.paidAt },
+        startMonthly: { subscription: paid.subscription, paidAt: paid.paidAt, annual: m.billing === 'annual' },
       };
     }
     case 'customer.subscription.updated': {

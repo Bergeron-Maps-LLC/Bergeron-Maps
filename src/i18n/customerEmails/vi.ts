@@ -131,6 +131,16 @@ export const vi: CustomerWords = {
     button: 'Hoàn tất đơn hàng',
     onlyOnce: 'Đây là lời nhắc duy nhất chúng tôi gửi về đơn hàng này.',
   },
+  annual: {
+    perYear: (amount) => `${amount} mỗi năm`,
+    contractValue: (m) => `${m} tháng, trả theo năm`,
+    fee: 'Phí hằng năm',
+    couldNot: (amount, company) =>
+      `Chúng tôi không thu được khoản phí hằng năm ${amount} cho dịch vụ Bergeron Maps của ${company}.`,
+    renewedPrice: (f) => `Giá vẫn là ${f.price}. Hóa đơn hằng năm cho biết ngày bắt đầu và kết thúc của kỳ hạn mới.`,
+    quoteLabel: 'Dịch vụ hằng năm',
+    quoteValue: (perYear) => `${perYear}, bắt đầu 30 ngày sau khi thanh toán phí thiết lập`,
+  },
   quote: {
     subject: 'Báo giá Bergeron Maps của bạn',
     preview: 'Đây là báo giá bạn yêu cầu, kèm liên kết để đặt hàng.',

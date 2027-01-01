@@ -10,7 +10,7 @@ import { matchLanguage } from '../src/i18n/languages.ts';
 import { fromApp, reply, serviceHeaders } from './shared.js';
 import { overVisitorLimit } from './limits.js';
 import { stripeCall, StripeError } from './stripe-api.js';
-import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, checkoutForm } from './orders.js';
+import { MAX_LOCATIONS, MONTHLY_STARTS_AFTER_DAYS, checkoutForm, planPrice, paysAnnually } from './orders.js';
 
 const isTestKey = (key) => /^(sk|rk)_test_/.test(key);
 
@@ -63,13 +63,16 @@ async function leadOf(request, env, send, route) {
 }
 
 /**
- * The plain facts the page shows, from a Stripe subscription. Amounts are in cents. `next` is the
- * date of the next monthly payment (the end of the free first month while it lasts), and `ends`
- * is set when the subscription is cancelled and stops on that date.
+ * The plain facts the page shows, from a Stripe subscription. Amounts are in cents: `monthly` from
+ * monthly prices, `yearly` from yearly ones (a company that pays annually). `next` is the date of
+ * the next payment (the end of the free first month while it lasts), and `ends` is set when the
+ * subscription is cancelled and stops on that date.
  */
 export function readSubscription(sub) {
   const items = (sub?.items?.data || []).filter((i) => i.price?.recurring);
-  const monthly = items.reduce((n, i) => n + (i.price.unit_amount || 0) * (i.quantity || 1), 0);
+  const total = (list) => list.reduce((n, i) => n + (i.price.unit_amount || 0) * (i.quantity || 1), 0);
+  const yearlyItems = items.filter((i) => i.price.recurring.interval === 'year');
+  const monthlyItems = items.filter((i) => i.price.recurring.interval !== 'year');
   const locations = items.reduce((n, i) => Math.max(n, i.quantity || 1), 0);
   const periodEnd = Math.min(...items.map((i) => i.current_period_end || Infinity));
   const ends = sub?.cancel_at || (sub?.cancel_at_period_end ? periodEnd : null);
@@ -77,8 +80,10 @@ export function readSubscription(sub) {
   return {
     status: sub?.status || 'unknown',
     locations,
-    eachMonthly: items[0]?.price?.unit_amount ?? null,
-    monthly,
+    eachMonthly: monthlyItems[0]?.price?.unit_amount ?? null,
+    monthly: total(monthlyItems),
+    eachYearly: yearlyItems[0]?.price?.unit_amount ?? null,
+    yearly: total(yearlyItems),
     currency: items[0]?.price?.currency || 'usd',
     trialEnds: sub?.status === 'trialing' ? sub.trial_end || null : null,
     next: stopped || ends ? null : Number.isFinite(periodEnd) ? periodEnd : null,
@@ -88,7 +93,7 @@ export function readSubscription(sub) {
 
 /**
  * One plan from several subscriptions: the first order's, plus one for each later purchase of more
- * locations (each starts its own 30 days). Locations and the monthly total add up; the next
+ * locations (each starts its own 30 days). Locations and the monthly and yearly totals add up; the next
  * payment is the soonest one; the status is the first order's unless another one is overdue.
  */
 export function combineBilling(subs) {
@@ -102,6 +107,7 @@ export function combineBilling(subs) {
     status: overdue?.status || plans[0].status,
     locations: plans.reduce((n, p) => n + p.locations, 0),
     monthly: plans.reduce((n, p) => n + p.monthly, 0),
+    yearly: plans.reduce((n, p) => n + p.yearly, 0),
     trialEnds: plans.every((p) => p.trialEnds) ? soonest('trialEnds') : null,
     next: soonest('next'),
     ends: plans.every((p) => p.ends) ? soonest('ends') : null,
@@ -128,7 +134,8 @@ export async function billing(request, env, send = fetch) {
  * POST /api/add-locations {company, locations}. The account lead buys more locations: a Stripe
  * Checkout page with the same prices as the purchase page, paid by the company's own Stripe
  * customer. Once paid, the webhook raises the company's site limit (provision_paid_order), and
- * Stripe brings the lead back to the Billing page. Answers {success, url}.
+ * Stripe brings the lead back to the Billing page. New locations are paid the way the company's
+ * first order is: monthly, or annually when that order pays annually. Answers {success, url}.
  */
 export async function addLocations(request, env, send = fetch) {
   const lead = await leadOf(request, env, send, 'add-locations');
@@ -137,15 +144,26 @@ export async function addLocations(request, env, send = fetch) {
   if (!Number.isInteger(lead.locations) || lead.locations < 1 || lead.locations > MAX_LOCATIONS)
     return reply(400, { success: false, error: `Choose from 1 to ${MAX_LOCATIONS} locations. For more, call us.` });
   if (lead.paused) return reply(409, { success: false, error: 'Pay the overdue amount first, then add locations.' });
-  const setupPrice = (env.STRIPE_SETUP_PRICE || '').trim(), monthlyPrice = (env.STRIPE_MONTHLY_PRICE || '').trim();
-  if (!setupPrice || !monthlyPrice) return reply(503, { success: false, error: 'Adding locations is not set up yet. Call us.' });
+  let annual = false;
+  try {
+    annual = Boolean(lead.subscription) && paysAnnually(await stripeCall(env, send, 'GET', `/subscriptions/${encodeURIComponent(lead.subscription)}`));
+  } catch (e) {
+    if (!(e instanceof StripeError)) throw e;
+    console.error('Add locations: subscription lookup failed', e.status, e.message);
+    return reply(502, { success: false, error: 'The payment page could not be opened. Try again, or call us.' });
+  }
+  const setupPrice = (env.STRIPE_SETUP_PRICE || '').trim(), recurringPrice = planPrice(env, annual ? 'annual' : 'monthly');
+  if (!setupPrice || !recurringPrice) return reply(503, { success: false, error: 'Adding locations is not set up yet. Call us.' });
   const form = checkoutForm({
-    setupPrice, monthlyPrice, locations: lead.locations, customer: lead.customer,
-    note: `Today you pay the one-time setup fee for each new location, which is non-refundable. Their monthly fee starts ${MONTHLY_STARTS_AFTER_DAYS} days from today.`,
+    setupPrice, recurringPrice, locations: lead.locations, customer: lead.customer,
+    note: annual
+      ? `Today you pay the one-time setup fee for each new location, which is non-refundable. Their annual fee is charged ${MONTHLY_STARTS_AFTER_DAYS} days from today.`
+      : `Today you pay the one-time setup fee for each new location, which is non-refundable. Their monthly fee starts ${MONTHLY_STARTS_AFTER_DAYS} days from today.`,
     successUrl: `${lead.origin}/app/#/billing?added=${lead.locations}`,
     cancelUrl: `${lead.origin}/app/#/billing`,
     facts: {
       company: lead.name, locations: String(lead.locations), term_months: lead.term ? String(lead.term) : '',
+      billing: annual ? 'annual' : 'monthly',
       source: 'app-billing', order_kind: 'more_locations', company_id: lead.company, lang: lead.lang,
     },
   });
