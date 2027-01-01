@@ -1911,5 +1911,15 @@
   "Small logo (icon)": "小标志（图标）",
   "Upload small logo": "上传小标志",
   "A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.": "公司标志的方形版本，用于浏览器标签页和手机主屏幕。如果不上传，就使用您的标志。",
-  "Company logo": "公司标志"
+  "Company logo": "公司标志",
+  "Your first month is free. Your first annual payment is on {day}.": "第一个月免费。第一笔年费在 {day} 收取。",
+  "{locations}, {price} a year each": "{locations}，每个每年 {price}",
+  "Annual total": "每年总计",
+  "{n} more location: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "再加 {n} 个地点：今天支付设置费 {setup}（不可退款），之后从 {starts} 起每年 {yearly}。",
+  "{n} more locations: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "再加 {n} 个地点：今天支付设置费 {setup}（不可退款），之后从 {starts} 起每年 {yearly}。",
+  "{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.": "{what}：设置费 {setup}（不可退还），之后每年 {yearly}，从付款 30 天后开始。",
+  "{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.": "{sent}，{days} 天内到期。付款后账户立即开通，年费在 30 天后收取。",
+  "How they pay": "付款方式",
+  "Pay monthly": "按月付款",
+  "Pay annually": "按年付款"
 }

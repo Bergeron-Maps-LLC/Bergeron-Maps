@@ -14,7 +14,7 @@ export interface TermFacts {
   /** "2 locations", from `locations`. */
   where: string;
   months: number;
-  /** "$1,000.00 a month", from `perMonth`. */
+  /** "$1,000.00 a month", from `perMonth` (or "a year", from `annual.perYear`). */
   price: string;
   ends: string;
   noticeBy: string;
@@ -133,6 +133,25 @@ export interface CustomerWords {
     ifStill: string;
     button: string;
     onlyOnce: string;
+  };
+  /**
+   * For a customer who pays a 12-month term annually, in one charge a year (Kegan, 2027-01-01),
+   * used in place of the monthly wording in the same emails.
+   */
+  annual: {
+    /** "$6,000.00 a year". */
+    perYear: (amount: string) => string;
+    /** The welcome email's Contract line: "12 months, paid annually". */
+    contractValue: (months: number) => string;
+    /** The welcome email's fee line, beside order.monthlyStarts. */
+    fee: string;
+    /** The overdue email's first sentence. */
+    couldNot: (amount: string, company: string) => string;
+    /** The renewal email's second sentence (in place of "Each monthly invoice shows…"). */
+    renewedPrice: (f: TermFacts) => string;
+    /** The quote's recurring line, label and value. */
+    quoteLabel: string;
+    quoteValue: (perYear: string) => string;
   };
   quote: {
     subject: string;

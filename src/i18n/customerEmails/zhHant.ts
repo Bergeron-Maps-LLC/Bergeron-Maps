@@ -125,6 +125,15 @@ export const zhHant: CustomerWords = {
     button: '完成訂單',
     onlyOnce: '這是我們關於此訂單寄出的唯一一次提醒。',
   },
+  annual: {
+    perYear: (amount) => `每年 ${amount}`,
+    contractValue: (m) => `${m} 個月，按年付款`,
+    fee: '年費',
+    couldNot: (amount, company) => `我們未能收取 ${company} 的 Bergeron Maps 服務年費 ${amount}。`,
+    renewedPrice: (f) => `價格仍為 ${f.price}。年度發票會顯示新合約期的起訖日期。`,
+    quoteLabel: '年度服務',
+    quoteValue: (perYear) => `${perYear}，從設定費付清 30 天後開始`,
+  },
   quote: {
     subject: '您的 Bergeron Maps 報價',
     preview: '這是您索取的報價，附有下單連結。',

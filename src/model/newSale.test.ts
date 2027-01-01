@@ -4,6 +4,7 @@ import {
   checkoutBody,
   invoiceBody,
   invoiceSentNote,
+  saleBilling,
   saleProblem,
   saleSummary,
   type SaleForm,
@@ -47,6 +48,18 @@ describe('New sale', () => {
     expect(saleSummary({ ...SALE, locations: 'x' })).toBe('');
   });
 
+  it('prices and sends a 12-month term paid annually, and keeps a 6-month term monthly', () => {
+    const annual: SaleForm = { ...SALE, billing: 'annual' };
+    expect(saleSummary(annual)).toBe(
+      '3 locations on a 12-month term: $7,500 setup (non-refundable), then $18,000 a year starting 30 days after they pay.',
+    );
+    expect(checkoutBody(annual).billing).toBe('annual');
+    expect(invoiceBody(annual, 'r1').billing).toBe('annual');
+    expect(invoiceSentNote(annual, '', null)).toMatch(/the annual charge comes 30 days after that\.$/);
+    expect(saleBilling({ ...annual, term: '6' })).toBe('monthly');
+    expect(checkoutBody({ ...annual, term: '6' }).billing).toBe('monthly');
+  });
+
   it('builds the two requests from the same form', () => {
     expect(checkoutBody(SALE)).toEqual({
       company: 'Company',
@@ -54,6 +67,7 @@ describe('New sale', () => {
       email: 'pat@example.com',
       locations: 3,
       term: 12,
+      billing: 'monthly',
       businessType: '',
       returnPath: '/get-your-map/',
       source: { source: 'in-person sale' },
@@ -65,6 +79,7 @@ describe('New sale', () => {
       email: 'pat@example.com',
       locations: 3,
       term: 12,
+      billing: 'monthly',
       businessType: 'valet',
       dueDays: 30,
       requestId: 'r1',

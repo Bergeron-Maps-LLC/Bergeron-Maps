@@ -6,9 +6,10 @@ import { buyMoreLocations } from './billing';
 /**
  * The account lead buys more locations from the Billing page: how many, what that costs, then
  * Stripe's own payment page. Once it's paid, the company's site limit goes up by that many
- * (worker/accounts.js) and they add each site by name under Sites and people.
+ * (worker/accounts.js) and they add each site by name under Sites and people. A company that pays
+ * annually (`annual`) pays for new locations annually too (worker/billing.js addLocations).
  */
-export function AddLocations({ companyId }: { companyId: string }) {
+export function AddLocations({ companyId, annual = false }: { companyId: string; annual?: boolean }) {
   const t = useTr();
   const [count, setCount] = useState('1');
   const [opening, setOpening] = useState(false);
@@ -52,7 +53,7 @@ export function AddLocations({ companyId }: { companyId: string }) {
         <p className="muted" id="add-locations-price">
           {n === null
             ? t('Choose from 1 to {MAXMORELOCATIONS}. For more, call us.', { MAXMORELOCATIONS: MAX_MORE_LOCATIONS })
-            : moreLocationsSummary(n)}
+            : moreLocationsSummary(n, Date.now(), annual)}
         </p>
         <button className="btn primary" disabled={n === null || opening} data-testid="add-locations-buy">
           {opening ? t('Opening…') : t('Continue to secure payment')}

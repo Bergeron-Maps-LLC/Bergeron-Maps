@@ -6,6 +6,7 @@ import {
   INVOICE_DUE_DAYS,
   SALE_BUSINESS_TYPES,
   invoiceSentNote,
+  saleBilling,
   saleProblem,
   saleSummary,
   type SaleForm,
@@ -17,7 +18,7 @@ import { emailInvoice, takePaymentNow } from './sale';
 /**
  * New sale (All accounts): the order filled in once, then paid on this device on Stripe's page,
  * or invoiced by email. Nothing opens until the customer pays; the webhook then opens the account
- * (or adds the locations to the customer's existing one) and starts the monthly plan.
+ * (or adds the locations to the customer's existing one) and starts the monthly or annual plan.
  */
 export function NewSalePanel({ setNote, setError }: Pick<ToolStatus, 'setNote' | 'setError'>) {
   const t = useTr();
@@ -111,6 +112,15 @@ export function NewSalePanel({ setNote, setError }: Pick<ToolStatus, 'setNote' |
             <option value="6">{t('6 months')}</option>
           </select>
         </label>
+        {form.term === '12' && (
+          <label className="stack">
+            {t('How they pay')}
+            <select value={saleBilling(form)} onChange={set('billing')} data-testid="sale-billing">
+              <option value="monthly">{t('Pay monthly')}</option>
+              <option value="annual">{t('Pay annually')}</option>
+            </select>
+          </label>
+        )}
         <label className="stack">
           {t('Business type')}
           <select value={form.businessType} onChange={set('businessType')} data-testid="sale-type">

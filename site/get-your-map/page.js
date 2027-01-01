@@ -1,5 +1,5 @@
 // Get Your Map Now: the purchase page (site/get-your-map/index.html).
-// Step 1 picks the plan and shows the price live; step 2 takes the buyer's details; step 3 has the buyer
+// Step 1 picks the plan (locations, term and, once it's set up, how to pay) and shows the price live; step 2 takes the buyer's details; step 3 has the buyer
 // tick each agreement, then posts the order to POST /api/checkout (worker/stripe.js), which answers a
 // Stripe Checkout link (step 4 is Stripe's page); Stripe sends the buyer
 // back here with ?checkout=done or ?checkout=canceled. Prices here are for display only: Stripe
@@ -7,6 +7,9 @@
 (function () {
   'use strict';
   var SETUP = 2500, MONTHLY = 500, MAX = 20, TERMS = ['6', '12'];
+  // Paying annually (Kegan, 2027-01-01): 12 monthly fees in one charge a year, for 12-month terms
+  // only, at the same price (BILLING in worker/orders.js).
+  var YEARLY = MONTHLY * 12, PAYS = ['monthly', 'annual'];
   var KINDS = { valet: 'Valet', dealership: 'Dealership', school: 'School', warehouse: 'Warehouse', office: 'Other' };
   var KEY = 'gymn-order';
 
@@ -17,7 +20,11 @@
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var monthlyStarts = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-  var state = { n: 1, term: '12', kind: 'valet' };
+  var state = { n: 1, term: '12', kind: 'valet', pay: 'monthly' };
+  // Only offered once the Worker says the yearly price is set up (GET /api/checkout-options).
+  var annualOn = false;
+  /** How this order is paid: annually only when it's offered and the term is 12 months. */
+  function payOf() { return annualOn && state.term === '12' && state.pay === 'annual' ? 'annual' : 'monthly'; }
 
   // This page is English only, so the buyer's language is the one of the site pages they came from
   // (/es/, /zh-hant/ and the rest). The emails about the order use it: the quote, the welcome email,
@@ -51,6 +58,7 @@
     if (n >= 1 && n <= MAX) state.n = n;
     if (TERMS.indexOf(String(o.term)) >= 0) state.term = String(o.term);
     if (KINDS[o.kind]) state.kind = o.kind;
+    if (PAYS.indexOf(o.pay) >= 0) state.pay = o.pay;
   }
 
   function label() { return 'Setup, ' + state.n + (state.n === 1 ? ' location' : ' locations × $2,500'); }
@@ -61,7 +69,18 @@
     setText('.o-n', label());
     setText('.o-setup', money(SETUP * state.n));
     setText('.o-today', money(SETUP * state.n));
-    setText('.o-month', money(MONTHLY * state.n) + ' a month');
+    var annual = payOf() === 'annual';
+    setText('.o-month', annual ? money(YEARLY * state.n) + ' a year' : money(MONTHLY * state.n) + ' a month');
+    setText('.o-then', annual ? 'Then annually' : 'Then monthly');
+    setText('.o-paid', annual ? 'The fee for each year of the term is paid up front, once a year.' : 'Fees are paid monthly for the whole term.');
+    $('pay-q').hidden = !annualOn;
+    all('input[name=pay]').forEach(function (r) {
+      r.checked = r.value === payOf();
+      r.disabled = r.value === 'annual' && state.term !== '12';
+    });
+    $('pay-hint').textContent = state.term === '12'
+      ? 'Paying annually is one charge a year for a 12-month term, at the same price.'
+      : 'Paying annually is for 12-month terms.';
     setText('.o-date', monthlyStarts);
     setText('.o-term', state.term);
     all('input[name=term]').forEach(function (r) { r.checked = r.value === state.term; });
@@ -82,7 +101,7 @@
   }
 
   function quoteLink() {
-    return location.origin + '/get-your-map/?n=' + state.n + '&term=' + state.term + '&site=' + state.kind;
+    return location.origin + '/get-your-map/?n=' + state.n + '&term=' + state.term + '&site=' + state.kind + (payOf() === 'annual' ? '&pay=annual' : '');
   }
 
   function fail(el, msg) { el.textContent = msg; el.hidden = false; }
@@ -108,13 +127,19 @@
     var q = new URLSearchParams(location.search);
     var saved = load();
     apply(saved);
-    apply({ n: q.get('n'), term: q.get('term'), kind: q.get('site') });
+    apply({ n: q.get('n'), term: q.get('term'), kind: q.get('site'), pay: q.get('pay') });
     if (saved) { $('co').value = saved.company || ''; $('nm').value = saved.name || ''; $('em').value = saved.email || ''; }
     render();
 
     $('plus').onclick = function () { if (state.n < MAX) { state.n++; render(); } };
     $('minus').onclick = function () { if (state.n > 1) { state.n--; render(); } };
     all('input[name=term]').forEach(function (r) { r.onchange = function () { if (r.checked) { state.term = r.value; render(); } }; });
+    all('input[name=pay]').forEach(function (r) { r.onchange = function () { if (r.checked) { state.pay = r.value; render(); } }; });
+    // Paying annually shows only once its Stripe price is set; if the Worker can't say, monthly only.
+    fetch('/api/checkout-options').then(function (r) { return r.json(); }).then(function (o) {
+      annualOn = Boolean(o && o.annual);
+      render();
+    }, function () { /* offline or not set up: monthly only */ });
     all('#biz .tile').forEach(function (b) { b.onclick = function () { state.kind = b.getAttribute('data-kind'); render(); }; });
 
     // Request a quote: we email it to the buyer and copy our team in, or the buyer copies the link.
@@ -139,7 +164,7 @@
       // POST /api/quote (worker/quote.js) emails the quote to this address and a copy to our inbox.
       fetch('/api/quote', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: to, name: $('q-nm').value.trim(), locations: state.n, term: Number(state.term), site: state.kind, lang: siteLanguage, _honey: $('q-hp').value }),
+        body: JSON.stringify({ email: to, name: $('q-nm').value.trim(), locations: state.n, term: Number(state.term), billing: payOf(), site: state.kind, lang: siteLanguage, _honey: $('q-hp').value }),
       }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (out) {
         btn.disabled = false; btn.textContent = 'Email the quote';
         if (!out.success) return fail($('q-err'), "That didn't send. Please call (802) 635-5329 or email sales@bergeronmaps.com instead.");
@@ -172,7 +197,7 @@
         body: JSON.stringify({
           Name: name, 'Work email': email, Company: $('t-co').value.trim(), Industry: KINDS[state.kind],
           'Number of sites': $('t-n').value.trim(),
-          'Anything else': 'Asked to talk to us from the Get Your Map Now page (' + state.term + '-month term selected).',
+          'Anything else': 'Asked to talk to us from the Get Your Map Now page (' + state.term + '-month term, paid ' + (payOf() === 'annual' ? 'annually' : 'monthly') + ', selected).',
           Page: location.href,
         }),
       }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (out) {
@@ -279,7 +304,7 @@
       var btn = $('pay');
       btn.disabled = true; btn.textContent = 'Opening secure payment…';
       var body = {
-        company: details.company, name: details.name, email: details.email, locations: state.n, term: Number(state.term),
+        company: details.company, name: details.name, email: details.email, locations: state.n, term: Number(state.term), billing: payOf(),
         returnPath: '/get-your-map/', agreedToTerms: true, lang: siteLanguage,
         agreedTo: boxes.map(function (b) { return b.value; }),
       };
@@ -310,6 +335,7 @@
         $('s4-go').setAttribute('href', '/app/?email=' + encodeURIComponent(saved.email));
       }
       setText('.s4-date', monthlyStarts);
+      if (saved && saved.pay === 'annual' && String(saved.term) === '12') setText('.s4-charge', 'first annual charge');
       try { sessionStorage.removeItem(KEY); } catch { /* private mode */ }
       show(5);
       $('s5-title').focus();

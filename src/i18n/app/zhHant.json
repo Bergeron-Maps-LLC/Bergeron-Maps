@@ -1911,5 +1911,15 @@
   "Small logo (icon)": "小標誌（圖示）",
   "Upload small logo": "上傳小標誌",
   "A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.": "公司標誌的方形版本，用於瀏覽器分頁和手機主畫面。如果不上傳，就使用您的標誌。",
-  "Company logo": "公司標誌"
+  "Company logo": "公司標誌",
+  "Your first month is free. Your first annual payment is on {day}.": "第一個月免費。第一筆年費在 {day} 收取。",
+  "{locations}, {price} a year each": "{locations}，每個每年 {price}",
+  "Annual total": "每年總計",
+  "{n} more location: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "再加 {n} 個地點：今天支付設定費 {setup}（不可退款），之後從 {starts} 起每年 {yearly}。",
+  "{n} more locations: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "再加 {n} 個地點：今天支付設定費 {setup}（不可退款），之後從 {starts} 起每年 {yearly}。",
+  "{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.": "{what}：設定費 {setup}（不可退還），之後每年 {yearly}，從付款 30 天後開始。",
+  "{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.": "{sent}，{days} 天內到期。付款後帳戶立即開通，年費在 30 天後收取。",
+  "How they pay": "付款方式",
+  "Pay monthly": "按月付款",
+  "Pay annually": "按年付款"
 }

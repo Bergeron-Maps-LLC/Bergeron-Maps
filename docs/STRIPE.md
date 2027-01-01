@@ -10,7 +10,8 @@ tests in `src/cloud/stripe-worker.test.ts` and `src/cloud/accounts-worker.test.t
 
 1. On the purchase page, `/get-your-map/` (`site/get-your-map/`), the buyer picks the number of
    locations (1 to 20; more goes through a conversation with Alex) and a 6 or 12 month term (same
-   price), then fills in company, name and email. On the Agreements step the buyer opens the Customer
+   price), and, once `STRIPE_ANNUAL_PRICE` is set, whether to pay monthly or annually (see "Paying
+   annually" below), then fills in company, name and email. On the Agreements step the buyer opens the Customer
    Agreement (MSA), its Exhibit C (DPA) and its Exhibit B (SLA) inside the page, scrolls each to its end,
    and only then can tick it. The texts are `site/get-your-map/agreements.json`, built from the agreement
    page by `scripts/site-agreements.ts` (`npm run build:site`; a test fails if it is out of date). The page posts that to `POST /api/checkout` with
@@ -49,8 +50,29 @@ tests in `src/cloud/stripe-worker.test.ts` and `src/cloud/accounts-worker.test.t
    Stripe can deliver the same event more than once. Once an event's emails have gone out, its id is
    kept for 30 days in `stripe_events` (`worker/events.js`), and a repeat of it sends nothing.
 
-Each order records `term_months` (6 or 12) in the Checkout and subscription metadata, and the order
-email shows it. Every order gets the same setup, whatever its size (Alex, 2026-12-17). Stripe bills monthly either way; the term is for the agreement.
+Each order records `term_months` (6 or 12) and `billing` (`monthly` or `annual`) in the Checkout and
+subscription metadata, and the order email shows both. Every order gets the same setup, whatever its size
+(Alex, 2026-12-17). The term is for the agreement; how often Stripe charges depends on the price.
+
+### Paying annually
+
+Kegan, 2027-01-01: a buyer on a 12-month term may pay annually, one charge a year instead of twelve.
+It costs exactly 12 monthly fees, $6,000 per location (no discount). The yearly charge comes on the day
+the first monthly one would have, 30 days after setup, and Stripe charges it again each time the term
+renews. A 6-month term is always paid monthly.
+
+- The purchase page asks "How do you want to pay?" only once `GET /api/checkout-options` answers
+  `annual: true`, which it does when the `STRIPE_ANNUAL_PRICE` secret holds a `price_…` ID. Until
+  then nothing changes for buyers.
+- `POST /api/checkout` and New sale (`/api/send-invoice`) take `billing: 'annual'` and use that price
+  in place of the monthly one (`readBilling` and `planPrice` in `worker/orders.js`).
+- More locations bought on the Billing page are paid the way the company's first order is.
+- The yearly invoice shows the dates the term runs instead of "Month N of 12" (`worker/term.js`).
+  The welcome, overdue, quote and term emails say "a year" (`annual` in `src/i18n/customerEmails/`).
+- A customer who wants to switch between monthly and annually is changed by hand in the Stripe
+  Dashboard (swap the subscription's price at the next renewal).
+
+Tests: `src/cloud/annual-billing-worker.test.ts`, the "Pay annually" test in `e2e/site.spec.ts`.
 
 Each order also records the business type picked on the page (`business_type`) and where the buyer
 came from (`lead_source`: ad campaign tags such as `utm_source`, the site that sent them and the first
@@ -197,6 +219,8 @@ Never paste keys in chat. They go straight from Stripe into Cloudflare.
 2. **Products.** Product catalog → **Add product**:
    - Name **Map setup**, one-off price **$2,500.00 USD**. Save, open the price, copy its ID (`price_…`).
    - Name **Map subscription**, recurring price **$500.00 USD monthly**. Copy its price ID too.
+   - On the same **Map subscription** product, add a second recurring price **$6,000.00 USD yearly**
+     (for buyers who pay annually). Copy its price ID.
 3. **Restricted key.** Developers → API keys → **Create restricted key**, name it "bergeronmaps.com
    website". Set **Checkout Sessions: Write**, **Customers: Write**, **Subscriptions: Write**,
    **Invoices: Write**, **Products: Read**, **Prices: Read** and **Customer portal: Write**; leave everything else at None. (Customers and
@@ -210,6 +234,8 @@ Never paste keys in chat. They go straight from Stripe into Cloudflare.
    - `STRIPE_WEBHOOK_SECRET`: the `whsec_…` from step 4
    - `STRIPE_SETUP_PRICE`: the Map setup price ID
    - `STRIPE_MONTHLY_PRICE`: the Map subscription price ID
+   - `STRIPE_ANNUAL_PRICE`: the yearly Map subscription price ID. Leave it out and the purchase page
+     offers monthly only.
    - `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API Keys → the **secret** key
      (`sb_secret_…`, or the older `service_role` key). It lets the Worker open and pause accounts, so
      it lives only here.

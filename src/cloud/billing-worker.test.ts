@@ -91,6 +91,8 @@ describe('POST /api/billing', () => {
         locations: 2,
         eachMonthly: 50000,
         monthly: 100000,
+        eachYearly: null,
+        yearly: 0,
         currency: 'usd',
         trialEnds: 1798934400,
         next: 1798934400,

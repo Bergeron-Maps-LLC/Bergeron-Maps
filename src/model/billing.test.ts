@@ -7,6 +7,7 @@ import {
   day,
   money,
   moreLocationsSummary,
+  paysAnnually,
   readMoreLocations,
   stripeCustomerUrl,
   type BillingFacts,
@@ -18,6 +19,8 @@ const plan = (over: Partial<BillingFacts> = {}): BillingFacts => ({
   locations: 3,
   eachMonthly: 50000,
   monthly: 150000,
+  eachYearly: null,
+  yearly: 0,
   currency: 'usd',
   trialEnds: null,
   next: JAN_3,
@@ -60,6 +63,33 @@ describe('billing page wording', () => {
     expect(billingRows(cancelled)[2]).toEqual({ label: 'Ends', value: 'January 3, 2027' });
     expect(billingStatus(plan({ status: 'canceled', next: null, ends: JAN_3 })).text).toBe(
       'Your plan ended on January 3, 2027.',
+    );
+  });
+});
+
+describe('a company that pays annually', () => {
+  const annual = plan({ monthly: 0, eachMonthly: null, yearly: 1800000, eachYearly: 600000 });
+  it('shows the yearly price and total instead of the monthly ones', () => {
+    expect(paysAnnually(annual)).toBe(true);
+    expect(paysAnnually(plan())).toBe(false);
+    expect(billingRows(annual)).toEqual([
+      { label: 'Plan', value: '3 locations, $6,000 a year each' },
+      { label: 'Annual total', value: '$18,000' },
+      { label: 'Next payment', value: 'January 3, 2027' },
+    ]);
+  });
+  it('names the first annual payment during the free first month', () => {
+    expect(billingStatus({ ...annual, status: 'trialing', trialEnds: JAN_3 }).text).toBe(
+      'Your first month is free. Your first annual payment is on January 3, 2027.',
+    );
+  });
+  it('shows both totals when some locations pay monthly and some annually', () => {
+    const rows = billingRows(plan({ yearly: 600000, eachYearly: 600000 }));
+    expect(rows.map((r) => r.label)).toEqual(['Plan', 'Monthly total', 'Annual total', 'Next payment']);
+  });
+  it('prices more locations by the year', () => {
+    expect(moreLocationsSummary(2, Date.UTC(2026, 11, 7, 17), true)).toBe(
+      '2 more locations: $5,000 today for setup (non-refundable), then $12,000 a year from January 6, 2027.',
     );
   });
 });

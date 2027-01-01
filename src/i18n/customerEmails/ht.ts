@@ -131,6 +131,15 @@ export const ht: CustomerWords = {
     button: 'Fini kòmand ou',
     onlyOnce: 'Se sèl rapèl n ap voye pou kòmand sa a.',
   },
+  annual: {
+    perYear: (amount) => `${amount} pa ane`,
+    contractValue: (m) => `${m} mwa, peye chak ane`,
+    fee: 'Frè chak ane',
+    couldNot: (amount, company) => `Nou pa t ka touche peman chak ane ${amount} pou sèvis Bergeron Maps ${company}.`,
+    renewedPrice: (f) => `Pri a rete ${f.price}. Fakti chak ane a montre dat nouvo peryòd la.`,
+    quoteLabel: 'Sèvis chak ane',
+    quoteValue: (perYear) => `${perYear}, apati 30 jou apre enstalasyon an fin peye`,
+  },
   quote: {
     subject: 'Pri Bergeron Maps ou mande a',
     preview: 'Men pri ou te mande a, ak yon lyen pou kòmande.',

@@ -33,7 +33,7 @@ import {
   overFormLimit,
   takePersonSend,
 } from './shared.js';
-import { checkout, checkoutTestPage, stripeWebhook } from './stripe.js';
+import { checkout, checkoutOptions, checkoutTestPage, stripeWebhook } from './stripe.js';
 import { sendGraceReminders } from './grace.js';
 import { quote } from './quote.js';
 import { sendTermNotices } from './term.js';
@@ -65,6 +65,7 @@ export default {
     if (url.pathname === '/api/contact') return contact(request, env);
     if (url.pathname === '/api/access') return access(request, env);
     if (url.pathname === '/api/checkout') return checkout(request, env);
+    if (url.pathname === '/api/checkout-options') return checkoutOptions(request, env);
     if (url.pathname === '/api/checkout-test') return checkoutTestPage(request, env);
     if (url.pathname === '/api/stripe-webhook') return stripeWebhook(request, env);
     if (url.pathname === '/api/billing') return billing(request, env);

@@ -2,7 +2,7 @@ import { T } from '../i18n/T';
 import { useTr } from '../i18n/appText';
 import { useState, type ReactNode } from 'react';
 import { AppHeader } from '../home/AppHeader';
-import { addedNote, billingRows, billingStatus } from '../model/billing';
+import { addedNote, billingRows, billingStatus, paysAnnually } from '../model/billing';
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_TEL } from '../support';
 import { AGREEMENT_LINKS } from '../legal/agreementLinks';
 import { AddLocations } from './AddLocations';
@@ -118,7 +118,7 @@ export function BillingPage({
             </div>
           )}
         </section>
-        {canAdd && <AddLocations companyId={companyId} />}
+        {canAdd && b && <AddLocations companyId={companyId} annual={paysAnnually(b)} />}
         <p className="muted small billing-help">
           <T
             text="Questions about a payment? Call {phone} or email {email}."

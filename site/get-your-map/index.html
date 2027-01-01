@@ -42,7 +42,7 @@
       <ul class="ticks">
         <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Full price shown before you enter any details</li>
         <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Secure payment through Stripe</li>
-        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Monthly billing starts 30 days after setup</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Billing starts 30 days after setup</li>
       </ul>
     </div>
     <figure class="devices" aria-label="The same sample map on a computer, a tablet and a phone">
@@ -124,6 +124,16 @@
       </div>
       <p class="hint">Same price either way.</p>
       </div>
+
+      <!-- Shown once GET /api/checkout-options says paying annually is set up (page.js). -->
+      <div class="q" id="pay-q" hidden>
+      <h3 id="pay-title">How do you want to pay?</h3>
+      <div class="terms" role="radiogroup" aria-labelledby="pay-title" aria-describedby="pay-hint">
+        <label class="option"><input type="radio" name="pay" value="monthly" checked /><span>Pay monthly</span></label>
+        <label class="option"><input type="radio" name="pay" value="annual" /><span>Pay annually</span></label>
+      </div>
+      <p class="hint" id="pay-hint">Paying annually is one charge a year for a 12-month term, at the same price.</p>
+      </div>
     </div>
 
     <section class="included" aria-labelledby="inc-title">
@@ -160,7 +170,7 @@
           <div class="subj">Your Bergeron Maps quote</div>
           <div class="pl"><span class="o-n">Setup, 1 location</span><span class="o-setup">$2,500</span></div>
           <div class="pl"><span>Due today</span><b class="o-today">$2,500</b></div>
-          <div class="pl"><span>Then monthly</span><span class="o-month">$500 a month</span></div>
+          <div class="pl"><span class="o-then">Then monthly</span><span class="o-month">$500 a month</span></div>
           <span class="hint">With a link that reopens this order, ready to pay.</span>
         </div>
         <p class="form-error" id="q-err" role="alert" hidden></p>
@@ -203,7 +213,7 @@
     <div class="total"><span>Due today</span><span class="big o-today">$2,500</span></div>
     <div class="monthly"><span>Then, from <span class="o-date"></span>, on a <span class="o-term">12</span>-month term</span><b class="o-month">$500 a month</b></div>
     <p class="secure">The setup fee is a one-time onboarding and setup fee and is non-refundable.</p>
-    <p class="renew">The <span class="o-term">12</span>-month term renews automatically for another <span class="o-term">12</span> months unless either side gives notice at least 30 days before it ends. Fees are paid monthly for the whole term.</p>
+    <p class="renew">The <span class="o-term">12</span>-month term renews automatically for another <span class="o-term">12</span> months unless either side gives notice at least 30 days before it ends. <span class="o-paid">Fees are paid monthly for the whole term.</span></p>
   </aside>
 </section>
 
@@ -251,7 +261,7 @@
     <div class="total"><span>Due today</span><span class="big o-today">$2,500</span></div>
     <div class="monthly"><span>Then, from <span class="o-date"></span>, on a <span class="o-term">12</span>-month term</span><b class="o-month">$500 a month</b></div>
     <p class="secure">The setup fee is a one-time onboarding and setup fee and is non-refundable.</p>
-    <p class="renew">The <span class="o-term">12</span>-month term renews automatically for another <span class="o-term">12</span> months unless either side gives notice at least 30 days before it ends. Fees are paid monthly for the whole term.</p>
+    <p class="renew">The <span class="o-term">12</span>-month term renews automatically for another <span class="o-term">12</span> months unless either side gives notice at least 30 days before it ends. <span class="o-paid">Fees are paid monthly for the whole term.</span></p>
   </aside>
 </section>
 
@@ -267,7 +277,7 @@
     <ol class="timeline">
       <li><span class="n">1</span><span><b>Now:</b> sign in and start your map. Short how-to videos in Bergeron Maps University show you each step.</span></li>
       <li><span class="n">2</span><span><b>Then:</b> publish it and hand your team the site code.</span></li>
-      <li><span class="n">3</span><span><b class="s4-date"></b>: first monthly charge.</span></li>
+      <li><span class="n">3</span><span><b class="s4-date"></b>: <span class="s4-charge">first monthly charge</span>.</span></li>
     </ol>
   </aside>
 </section>

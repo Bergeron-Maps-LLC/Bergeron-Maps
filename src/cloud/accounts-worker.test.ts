@@ -56,6 +56,7 @@ describe('which Stripe events open or pause an account', () => {
         session: 'cs_1',
         businessType: '',
         leadSource: '',
+        annual: false,
         customer: 'cus_1',
         subscription: 'sub_1',
         company: 'Company',

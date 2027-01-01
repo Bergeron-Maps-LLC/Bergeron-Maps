@@ -156,6 +156,8 @@ main .wrap { padding-top: 32px; padding-bottom: 72px; }
 .option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .option:has(input:checked) { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
 .option:focus-within { outline: 2px solid var(--sign); outline-offset: 2px; }
+.option:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.option input:disabled { cursor: not-allowed; }
 
 /* included: a plain list under the plan */
 .included { display: grid; gap: 16px; padding: 0 4px; }

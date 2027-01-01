@@ -1911,5 +1911,15 @@
   "Small logo (icon)": "Logotipo pequeño (icono)",
   "Upload small logo": "Subir logotipo pequeño",
   "A square version of your company logo, for the browser tab and phone home screen. If you skip it, your logo is used.": "Una versión cuadrada del logotipo de su empresa, para la pestaña del navegador y la pantalla de inicio del teléfono. Si no la sube, se usa su logotipo.",
-  "Company logo": "Logotipo de la empresa"
+  "Company logo": "Logotipo de la empresa",
+  "Your first month is free. Your first annual payment is on {day}.": "Su primer mes es gratis. Su primer pago anual es el {day}.",
+  "{locations}, {price} a year each": "{locations}, {price} al año cada una",
+  "Annual total": "Total anual",
+  "{n} more location: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "{n} ubicación más: {setup} hoy por la configuración (no reembolsable), y luego {yearly} al año desde el {starts}.",
+  "{n} more locations: {setup} today for setup (non-refundable), then {yearly} a year from {starts}.": "{n} ubicaciones más: {setup} hoy por la configuración (no reembolsable), y luego {yearly} al año desde el {starts}.",
+  "{what}: {setup} setup (non-refundable), then {yearly} a year starting 30 days after they pay.": "{what}: {setup} de configuración (no reembolsable), luego {yearly} al año a partir de 30 días después del pago.",
+  "{sent}, due in {days} days. The account opens as soon as it’s paid, and the annual charge comes 30 days after that.": "{sent}, con vencimiento en {days} días. La cuenta se abre en cuanto se paga, y el cargo anual llega 30 días después.",
+  "How they pay": "Cómo paga",
+  "Pay monthly": "Pago mensual",
+  "Pay annually": "Pago anual"
 }

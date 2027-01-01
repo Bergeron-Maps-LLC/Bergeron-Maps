@@ -133,6 +133,16 @@ export const en: CustomerWords = {
     button: 'Finish your order',
     onlyOnce: 'This is the only reminder we’ll send about this order.',
   },
+  annual: {
+    perYear: (amount) => `${amount} a year`,
+    contractValue: (m) => `${m} months, paid annually`,
+    fee: 'Annual fee',
+    couldNot: (amount, company) =>
+      `We could not collect the annual payment of ${amount} for the Bergeron Maps service of ${company}.`,
+    renewedPrice: (f) => `The price stays ${f.price}. Your annual invoice shows the dates of the new term.`,
+    quoteLabel: 'Annual service',
+    quoteValue: (perYear) => `${perYear}, starting 30 days after setup is paid`,
+  },
   quote: {
     subject: 'Your Bergeron Maps quote',
     preview: 'Here is the quote you asked for, with a link to order.',

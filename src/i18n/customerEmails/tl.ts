@@ -140,6 +140,17 @@ export const tl: CustomerWords = {
     button: 'Tapusin ang order mo',
     onlyOnce: 'Ito lang ang paalalang ipapadala namin tungkol sa order na ito.',
   },
+  annual: {
+    perYear: (amount) => `${amount} bawat taon`,
+    contractValue: (m) => `${m} buwan, taunang bayad`,
+    fee: 'Taunang bayad',
+    couldNot: (amount, company) =>
+      `Hindi namin nakolekta ang taunang bayad na ${amount} para sa Bergeron Maps service ng ${company}.`,
+    renewedPrice: (f) =>
+      `Mananatiling ${f.price} ang presyo. Ipinapakita ng taunang invoice ang mga petsa ng bagong term.`,
+    quoteLabel: 'Taunang serbisyo',
+    quoteValue: (perYear) => `${perYear}, simula 30 araw pagkatapos mabayaran ang setup`,
+  },
   quote: {
     subject: 'Ang quote mo mula sa Bergeron Maps',
     preview: 'Narito ang quote na hiningi mo, may link para mag-order.',
